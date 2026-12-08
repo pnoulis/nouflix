@@ -1,0 +1,16 @@
+name: nouflix
+
+services:
+  prowlarr:
+    build: ./docker/prowlarr
+    image: nouflix/prowlarr
+    container_name: nouflix-prowlarr
+    environment:
+      - PUID=${PUID:-1000}
+      - PGID=${PGID:-1000}
+      - TZ=Europe/Athens
+    volumes:
+      - ./prowlarr-config:/config
+    ports:
+      - 9696:9696
+    restart: unless-stopped

@@ -1,0 +1,31 @@
+{
+  "name": "nouflix",
+  "description": "Family streaming setup",
+  "version": "0.0.1",
+  "type": "module",
+  "private": true,
+  "repository": "github:pnoulis/nouflix",
+  "author": "pavlos noulis <pavlos.noulis@gmail.com>",
+  "scripts": {
+    "build": "make build",
+    "dev": "make dev",
+    "check": "make check",
+    "clean": "make clean",
+    "lint": "make lint",
+    "lint:all": "make lint-all",
+    "format": "make format",
+    "format:all": "make format-all"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@html-eslint/eslint-plugin": "^0.69.0",
+    "@types/node": "^26.6.11",
+    "eslint": "^10.16.0",
+    "eslint-config-prettier": "^10.2.0",
+    "globals": "^17.15.0",
+    "nodemon": "^3.1.14",
+    "prettier": "^3.10.2",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.75.0"
+  }
+}

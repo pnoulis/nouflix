@@ -3,11 +3,9 @@
 Host code and configuration and documentation for setting up streaming movies
 for my family
 
-
 ## Stack
 
 - jellyfin (media server)
-
 
 ## TODO
 

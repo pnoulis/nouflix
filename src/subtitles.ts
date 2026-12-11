@@ -6,6 +6,59 @@ const OPENSUBS_API_URI: string = "https://api.opensubtitles.com";
 const OPENSUBS_API_KEY: string = "Fcs699igKPQR6IDezICEHAKTFYYONTle";
 const SUBDL_API_URI: string = "https://api.subdl.com/api/v1/subtitles";
 
+export interface SubtitleUploader {
+  uploader_id?: number;
+  name?: string;
+  rank?: string;
+}
+
+export interface SubtitleFeatureDetails {
+  feature_id: number;
+  feature_type: string;
+  year?: number;
+  title: string;
+  movie_name: string;
+  imdb_id: number;
+  tmdb_id?: number;
+}
+
+export interface SubtitleFile {
+  file_id: number;
+  cd_number?: number;
+  file_name: string;
+}
+
+export interface SubtitleAttributes {
+  subtitle_id: string;
+  language: string;
+  download_count: number;
+  new_download_count: number;
+  hearing_impaired?: boolean;
+  hd?: boolean;
+  fps?: number;
+  votes?: number;
+  points?: number;
+  ratings?: number;
+  from_trusted: boolean;
+  foreign_parts_only: boolean;
+  ai_translated: boolean;
+  machine_translated: boolean;
+  upload_date: string;
+  release?: string;
+  comments?: string;
+  legacy_subtitle_id?: number;
+  uploader?: SubtitleUploader;
+  feature_details: SubtitleFeatureDetails;
+  url: string;
+  related_links?: Record<string, unknown>[];
+  files: SubtitleFile[];
+}
+
+export interface Subtitle {
+  id: string;
+  type: string;
+  attributes: SubtitleAttributes;
+}
 export async function searchOpenSubs(imdbId: string): Promise<any> {
   const url = new URL.URL("/api/v1/subtitles", OPENSUBS_API_URI);
 

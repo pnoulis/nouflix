@@ -14,7 +14,8 @@
     "lint": "make lint",
     "lint:all": "make lint-all",
     "format": "make format",
-    "format:all": "make format-all"
+    "format:all": "make format-all",
+    "prepare": "ts-patch install"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
@@ -25,7 +26,11 @@
     "globals": "^17.15.0",
     "nodemon": "^3.1.14",
     "prettier": "^3.10.2",
+    "ts-patch": "^4.0.1",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.75.0"
+  },
+  "dependencies": {
+    "typia": "^12.2.1"
   }
 }

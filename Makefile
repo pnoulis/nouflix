@@ -31,14 +31,25 @@ ESLINT						= $(NODE_MODULES)/.bin/eslint
 ESLINT_FLAGS			= --config $(SRCDIR_TOP)/eslint.config.mjs --max-warnings=0 --no-warn-ignored
 NODEMON						= $(NODE_MODULES)/.bin/nodemon
 
+# Build targets
+TSFILES_SRC				= $(shell find $(SRCDIR) -name '*.ts')
+TSFILES_OUT 			= $(patsubst $(SRCDIR)/%.ts,$(BUILDIR)/$(SRCDIR)/%.js,$(TSFILES_SRC))
+TEST_TSFILES_SRC  = $(shell find $(SRCDIR_TOP)/tests -name '*.ts')
+TEST_TSFILES_OUT  = $(patsubst $(SRCDIR_TOP)/tests/%.ts,$(BUILDIR)/tests/%.js,$(TEST_TSFILES_SRC))
+
 .PHONY: all build build-tests dev check format format-all lint lint-all
 all: build
 
-build:
-	$(TSC) $(TSC_FLAGS)
+build: $(TSFILES_OUT)
 
-build-tests:
-	$(TSC) --project $(SRCDIR_TOP)/tests/tsconfig.json
+$(BUILDIR)/$(SRCDIR)/%.js: $(SRCDIR)/%.ts $(SRCDIR_TOP)/esbuild.config.mjs
+	$(NODE) $(SRCDIR_TOP)/esbuild.config.mjs $< $@ $(SRCDIR_TOP)/tsconfig.json
+
+build-tests: build $(TEST_TSFILES_OUT)
+	cp -r $(SRCDIR_TOP)/tests/data $(BUILDIR)/tests/
+
+$(BUILDIR)/tests/%.js: $(SRCDIR_TOP)/tests/%.ts $(SRCDIR_TOP)/esbuild.config.mjs
+	$(NODE) $(SRCDIR_TOP)/esbuild.config.mjs $< $@ $(SRCDIR_TOP)/tests/tsconfig.json
 
 dev:
 	$(NODEMON) --watch $(SRCDIR) -e ts,tsx,js,jsx,css --exec "make build"

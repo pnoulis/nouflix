@@ -43,7 +43,7 @@ export type OpenSubAttrs = {
   machine_translated: boolean;
   upload_date: string;
   release?: string;
-  comments?: string;
+  comments?: string | null;
   legacy_subtitle_id?: number;
   uploader?: OpenSubUploader;
   feature_details: OpenSubFeatureDetails;

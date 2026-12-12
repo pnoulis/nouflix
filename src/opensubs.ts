@@ -1,6 +1,7 @@
 import URL from "node:url";
 import typia, { type IValidation } from "typia";
 import type { OpenSub, OpenSubSearchResponse } from "./opensubs.types.ts";
+import type { TLanguage } from "./constants.ts";
 
 // https://opensubtitles.stoplight.io/docs/opensubtitles-api/e3750fd63a100-getting-started
 
@@ -13,14 +14,17 @@ export const validateOpenSub: (input: unknown) => typia.IValidation<OpenSub> =
 
 export async function searchOpenSubs(
   imdbId: string,
+  language: TLanguage,
   year: number,
 ): Promise<OpenSubSearchResponse | Error> {
   const url = new URL.URL("/api/v1/subtitles", OPENSUBS_API_URI);
 
   url.searchParams.set("imdb_id", imdbId);
-  url.searchParams.set("languages", "en,el");
+  url.searchParams.set("languages", language);
   url.searchParams.set("type", "movie");
   url.searchParams.set("year", year.toString());
+
+  console.log(url);
 
   const res = await fetch(url, {
     method: "GET",

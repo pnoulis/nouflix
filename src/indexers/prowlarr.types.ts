@@ -1,10 +1,39 @@
 export type DownloadProtocol = "unknown" | "usenet" | "torrent";
 
-export enum Category {
-  Movie = 2000,
-  Audio = 3000,
-  TV = 5000,
-}
+export const SearchCategory = {
+  Movie: 2000,
+  Audio: 3000,
+  TV: 5000,
+} as const;
+
+export type SearchCategory =
+  (typeof SearchCategory)[keyof typeof SearchCategory];
+
+export const SearchType = {
+  Basic: "search", // Basic text query, does not support qualifiers
+  TV: "tvsearch", // supports TVSearchParam
+  Movie: "movie", // supports MovieSearchParam
+  Music: "music", // supports MusicSearchParam
+  Book: "book", // supports BookSearchParam
+} as const;
+
+export type SearchType = (typeof SearchType)[keyof typeof SearchType];
+
+export const MovieSearchParam = {
+  ImdbId: "ImdbId",
+  TmdbId: "TmdbId",
+  ImdbTitle: "ImdbTitle",
+  ImdbYear: "ImdbYear",
+  TraktId: "TraktId",
+  Genre: "Genre",
+  DoubanId: "DoubanId",
+  Year: "Year",
+} as const;
+
+export type MovieSearchParam =
+  (typeof MovieSearchParam)[keyof typeof MovieSearchParam];
+
+export type SearchParams<P extends string> = Map<P, string | number>;
 
 export type IndexerCategory = {
   id: number;
@@ -12,19 +41,7 @@ export type IndexerCategory = {
   subCategories: IndexerCategory[] | null;
 };
 
-export enum MovieSearchParam {
-  q,
-  imdbId,
-  tmdbId,
-  imdbTitle,
-  imdbYear,
-  traktId,
-  genre,
-  doubanId,
-  year,
-}
-
-export type ProwlarrSearchResult = {
+export type SearchResult = {
   id: number;
   guid: string | null;
   age: number;

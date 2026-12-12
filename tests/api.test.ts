@@ -1,12 +1,22 @@
 import { describe, test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { spawn, type ChildProcess } from "node:child_process";
-import type { Request, Response } from "../src/api/api.types.ts";
+import {
+  ErrCode,
+  ErrMsg,
+  type ErrorResponse,
+  type Request,
+  type Response,
+} from "../src/api/api.types.ts";
+import type { SearchResult } from "../src/indexers/prowlarr.types.ts";
+import movies from "./data/movies.json" with { type: "json" };
 
 const TEST_PORT = process.env.NOUFLIX_API_PORT || "8081";
 const NOUFLIX_API_URI = `ws://localhost:${TEST_PORT}`;
 
-function sendRequest<R = unknown>(req: Request): Promise<Response<R>> {
+function sendRequest<R = unknown>(
+  req: Request,
+): Promise<Response<R> | ErrorResponse> {
   return new Promise((resolve, reject) => {
     const ws = new WebSocket(NOUFLIX_API_URI);
 
@@ -15,7 +25,9 @@ function sendRequest<R = unknown>(req: Request): Promise<Response<R>> {
     });
 
     ws.addEventListener("message", (event) => {
-      const data = JSON.parse(String(event.data)) as Response<R>;
+      const data = JSON.parse(String(event.data)) as
+        | Response<R>
+        | ErrorResponse;
       ws.close();
       resolve(data);
     });
@@ -63,5 +75,33 @@ describe("api", () => {
       id: 1,
       result: "pong",
     });
+  });
+
+  test("torrent.search returns InvalidParams error when params are invalid", async () => {
+    const res = await sendRequest({
+      jsonrpc: "2.0",
+      id: 2,
+      method: "torrent.search",
+      params: { year: "not-a-number" },
+    });
+
+    assert.ok("error" in res, "expected an error response");
+    assert.equal(res.id, 2);
+    assert.equal(res.error.code, ErrCode.InvalidParams);
+    assert.equal(res.error.message, ErrMsg.ERR_INVALID_PARAMS);
+  });
+
+  test("torrent.search returns results for a valid movie query", async () => {
+    const res = await sendRequest<{ data: SearchResult[] }>({
+      jsonrpc: "2.0",
+      id: 3,
+      method: "torrent.search",
+      params: movies[0],
+    });
+
+    assert.ok("result" in res, "expected a success response");
+    assert.equal(res.id, 3);
+    assert.ok(Array.isArray(res.result.data), "expected data to be an array");
+    assert.ok(res.result.data.length > 0, "expected at least one torrent");
   });
 });

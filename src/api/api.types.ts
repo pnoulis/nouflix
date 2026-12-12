@@ -63,6 +63,7 @@ export enum ErrMsg {
   ERR_PARSING = "ERR_PARSING",
   ERR_INVALID_REQUEST = "ERR_INVALID_REQUEST",
   ERR_NOT_FOUND = "ERR_NOT_FOUND",
+  ERR_INVALID_PARAMS = "ERR_INVALID_PARAMS",
 }
 
 export class ApiError extends Error {

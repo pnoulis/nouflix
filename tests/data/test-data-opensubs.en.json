@@ -1,0 +1,568 @@
+{
+  "total_pages": 22,
+  "total_count": 220,
+  "per_page": 10,
+  "page": 1,
+  "data": [
+    {
+      "id": "12207309",
+      "type": "subtitle",
+      "attributes": {
+        "subtitle_id": "12207309",
+        "language": "en",
+        "download_count": 117,
+        "new_download_count": 195,
+        "hearing_impaired": false,
+        "hd": true,
+        "fps": 23.976,
+        "votes": 0,
+        "ratings": 0,
+        "from_trusted": false,
+        "foreign_parts_only": false,
+        "upload_date": "2026-12-01T17:20:57Z",
+        "ai_translated": false,
+        "nb_cd": 1,
+        "slug": "14223401-the-lord-of-the-rings-2001-extended-remastered-1080p-bluray-av1-ddp5-1-dav1nci",
+        "thanks": 0,
+        "machine_translated": false,
+        "release": "The.Lord.of.the.Rings.2001.Extended.Remastered.1080p.BluRay.AV1.DDP5.1-dAV1nci",
+        "comments": "English subtitle for the audio COMMENTARY 'Production and Post-Production Team' of the EXTENDED EDITION, as included in the BluRay release, text and timing unchanged.",
+        "legacy_subtitle_id": 14223401,
+        "legacy_uploader_id": 10535034,
+        "uploader": {
+          "uploader_id": 965048,
+          "name": "dreunion61",
+          "rank": "Gold Member"
+        },
+        "feature_details": {
+          "feature_id": 514811,
+          "feature_type": "Movie",
+          "year": 2001,
+          "title": "The Lord of the Rings: The Fellowship of the Ring",
+          "movie_name": "2001 - The Lord of the Rings: The Fellowship of the Ring",
+          "imdb_id": 120737,
+          "tmdb_id": 120
+        },
+        "url": "https://www.opensubtitles.com/en/subtitles/14223401-the-lord-of-the-rings-2001-extended-remastered-1080p-bluray-av1-ddp5-1-dav1nci",
+        "related_links": [
+          {
+            "label": "All subtitles for the lord of the rings: the fellowship of the ring",
+            "url": "https://www.opensubtitles.com/en/movies/14223401-the-lord-of-the-rings-2001-extended-remastered-1080p-bluray-av1-ddp5-1-dav1nci",
+            "img_url": "https://s9.opensubtitles.com/features/1/1/8/514811.jpg"
+          }
+        ],
+        "files": [
+          {
+            "file_id": 13081312,
+            "cd_number": 1,
+            "file_name": "The.Lord.of.the.Rings.2001.Extended.Remastered.1080p.BluRay.AV1.DDP5.1-dAV1nci"
+          }
+        ]
+      }
+    },
+    {
+      "id": "12207129",
+      "type": "subtitle",
+      "attributes": {
+        "subtitle_id": "12207129",
+        "language": "en",
+        "download_count": 75,
+        "new_download_count": 99,
+        "hearing_impaired": false,
+        "hd": true,
+        "fps": 23.976,
+        "votes": 0,
+        "ratings": 0,
+        "from_trusted": false,
+        "foreign_parts_only": false,
+        "upload_date": "2026-12-01T17:20:55Z",
+        "ai_translated": false,
+        "nb_cd": 1,
+        "slug": "14223400-the-lord-of-the-rings-2001-extended-remastered-1080p-bluray-av1-ddp5-1-dav1nci",
+        "thanks": 0,
+        "machine_translated": false,
+        "release": "The.Lord.of.the.Rings.2001.Extended.Remastered.1080p.BluRay.AV1.DDP5.1-dAV1nci",
+        "comments": "English subtitle for the audio COMMENTARY 'Director and Writers' of the EXTENDED EDITION, as included in the BluRay release, text and timing unchanged.",
+        "legacy_subtitle_id": 14223400,
+        "legacy_uploader_id": 10535034,
+        "uploader": {
+          "uploader_id": 965048,
+          "name": "dreunion61",
+          "rank": "Gold Member"
+        },
+        "feature_details": {
+          "feature_id": 514811,
+          "feature_type": "Movie",
+          "year": 2001,
+          "title": "The Lord of the Rings: The Fellowship of the Ring",
+          "movie_name": "2001 - The Lord of the Rings: The Fellowship of the Ring",
+          "imdb_id": 120737,
+          "tmdb_id": 120
+        },
+        "url": "https://www.opensubtitles.com/en/subtitles/14223400-the-lord-of-the-rings-2001-extended-remastered-1080p-bluray-av1-ddp5-1-dav1nci",
+        "related_links": [
+          {
+            "label": "All subtitles for the lord of the rings: the fellowship of the ring",
+            "url": "https://www.opensubtitles.com/en/movies/14223400-the-lord-of-the-rings-2001-extended-remastered-1080p-bluray-av1-ddp5-1-dav1nci",
+            "img_url": "https://s4.opensubtitles.com/features/1/1/8/514811.jpg"
+          }
+        ],
+        "files": [
+          {
+            "file_id": 13080971,
+            "cd_number": 1,
+            "file_name": "The.Lord.of.the.Rings.2001.Extended.Remastered.1080p.BluRay.AV1.DDP5.1-dAV1nci"
+          }
+        ]
+      }
+    },
+    {
+      "id": "12207308",
+      "type": "subtitle",
+      "attributes": {
+        "subtitle_id": "12207308",
+        "language": "en",
+        "download_count": 1,
+        "new_download_count": 65,
+        "hearing_impaired": false,
+        "hd": true,
+        "fps": 23.976,
+        "votes": 0,
+        "ratings": 0,
+        "from_trusted": false,
+        "foreign_parts_only": false,
+        "upload_date": "2026-12-01T17:20:53Z",
+        "ai_translated": false,
+        "nb_cd": 1,
+        "slug": "14223399-the-lord-of-the-rings-2001-extended-remastered-1080p-bluray-av1-ddp5-1-dav1nci",
+        "thanks": 0,
+        "machine_translated": false,
+        "release": "The.Lord.of.the.Rings.2001.Extended.Remastered.1080p.BluRay.AV1.DDP5.1-dAV1nci",
+        "comments": "English subtitle for the audio COMMENTARY 'Design Team' of the EXTENDED EDITION, as included in the BluRay release, text and timing unchanged.",
+        "legacy_subtitle_id": 14223399,
+        "legacy_uploader_id": 10535034,
+        "uploader": {
+          "uploader_id": 965048,
+          "name": "dreunion61",
+          "rank": "Gold Member"
+        },
+        "feature_details": {
+          "feature_id": 514811,
+          "feature_type": "Movie",
+          "year": 2001,
+          "title": "The Lord of the Rings: The Fellowship of the Ring",
+          "movie_name": "2001 - The Lord of the Rings: The Fellowship of the Ring",
+          "imdb_id": 120737,
+          "tmdb_id": 120
+        },
+        "url": "https://www.opensubtitles.com/en/subtitles/14223399-the-lord-of-the-rings-2001-extended-remastered-1080p-bluray-av1-ddp5-1-dav1nci",
+        "related_links": [
+          {
+            "label": "All subtitles for the lord of the rings: the fellowship of the ring",
+            "url": "https://www.opensubtitles.com/en/movies/14223399-the-lord-of-the-rings-2001-extended-remastered-1080p-bluray-av1-ddp5-1-dav1nci",
+            "img_url": "https://s9.opensubtitles.com/features/1/1/8/514811.jpg"
+          }
+        ],
+        "files": [
+          {
+            "file_id": 13081313,
+            "cd_number": 1,
+            "file_name": "The.Lord.of.the.Rings.2001.Extended.Remastered.1080p.BluRay.AV1.DDP5.1-dAV1nci"
+          }
+        ]
+      }
+    },
+    {
+      "id": "12207307",
+      "type": "subtitle",
+      "attributes": {
+        "subtitle_id": "12207307",
+        "language": "en",
+        "download_count": 0,
+        "new_download_count": 58,
+        "hearing_impaired": false,
+        "hd": true,
+        "fps": 23.976,
+        "votes": 0,
+        "ratings": 0,
+        "from_trusted": false,
+        "foreign_parts_only": false,
+        "upload_date": "2026-12-01T17:20:50Z",
+        "ai_translated": false,
+        "nb_cd": 1,
+        "slug": "14223398-the-lord-of-the-rings-2001-extended-remastered-1080p-bluray-av1-ddp5-1-dav1nci",
+        "thanks": 0,
+        "machine_translated": false,
+        "release": "The.Lord.of.the.Rings.2001.Extended.Remastered.1080p.BluRay.AV1.DDP5.1-dAV1nci",
+        "comments": "English subtitle for the audio COMMENTARY 'Cast' of the EXTENDED EDITION, as included in the BluRay release, text and timing unchanged.",
+        "legacy_subtitle_id": 14223398,
+        "legacy_uploader_id": 10535034,
+        "uploader": {
+          "uploader_id": 965048,
+          "name": "dreunion61",
+          "rank": "Gold Member"
+        },
+        "feature_details": {
+          "feature_id": 514811,
+          "feature_type": "Movie",
+          "year": 2001,
+          "title": "The Lord of the Rings: The Fellowship of the Ring",
+          "movie_name": "2001 - The Lord of the Rings: The Fellowship of the Ring",
+          "imdb_id": 120737,
+          "tmdb_id": 120
+        },
+        "url": "https://www.opensubtitles.com/en/subtitles/14223398-the-lord-of-the-rings-2001-extended-remastered-1080p-bluray-av1-ddp5-1-dav1nci",
+        "related_links": [
+          {
+            "label": "All subtitles for the lord of the rings: the fellowship of the ring",
+            "url": "https://www.opensubtitles.com/en/movies/14223398-the-lord-of-the-rings-2001-extended-remastered-1080p-bluray-av1-ddp5-1-dav1nci",
+            "img_url": "https://s9.opensubtitles.com/features/1/1/8/514811.jpg"
+          }
+        ],
+        "files": [
+          {
+            "file_id": 13081130,
+            "cd_number": 1,
+            "file_name": "The.Lord.of.the.Rings.2001.Extended.Remastered.1080p.BluRay.AV1.DDP5.1-dAV1nci"
+          }
+        ]
+      }
+    },
+    {
+      "id": "12043904",
+      "type": "subtitle",
+      "attributes": {
+        "subtitle_id": "12043904",
+        "language": "en",
+        "download_count": 669,
+        "new_download_count": 905,
+        "hearing_impaired": true,
+        "hd": true,
+        "fps": 23.976,
+        "votes": 0,
+        "ratings": 0,
+        "from_trusted": false,
+        "foreign_parts_only": false,
+        "upload_date": "2026-10-15T21:25:39Z",
+        "ai_translated": false,
+        "nb_cd": 1,
+        "slug": "14126281-the-lord-of-the-rings-2001-extended-remastered-1080p-bluray-av1-ddp5-1-dav1nci",
+        "thanks": 1,
+        "machine_translated": false,
+        "release": "The.Lord.of.the.Rings.2001.Extended.Remastered.1080p.BluRay.AV1.DDP5.1-dAV1nci",
+        "comments": "English SDH subtitle for the EXTENDED EDITION (OS 8509137, text unchanged). Each cue takes the start/end of the matching cue of the English SDH subtitle of the Remastered BluRay; The dAV1nci encode joins the two discs 0.014 s later than the BluRay, so all cues after the disc break (6338.33 s) were moved by +0.014 s.",
+        "legacy_subtitle_id": 14126281,
+        "legacy_uploader_id": 10535034,
+        "uploader": {
+          "uploader_id": 965048,
+          "name": "dreunion61",
+          "rank": "Gold Member"
+        },
+        "feature_details": {
+          "feature_id": 514811,
+          "feature_type": "Movie",
+          "year": 2001,
+          "title": "The Lord of the Rings: The Fellowship of the Ring",
+          "movie_name": "2001 - The Lord of the Rings: The Fellowship of the Ring",
+          "imdb_id": 120737,
+          "tmdb_id": 120
+        },
+        "url": "https://www.opensubtitles.com/en/subtitles/14126281-the-lord-of-the-rings-2001-extended-remastered-1080p-bluray-av1-ddp5-1-dav1nci",
+        "related_links": [
+          {
+            "label": "All subtitles for the lord of the rings: the fellowship of the ring",
+            "url": "https://www.opensubtitles.com/en/movies/14126281-the-lord-of-the-rings-2001-extended-remastered-1080p-bluray-av1-ddp5-1-dav1nci",
+            "img_url": "https://s5.opensubtitles.com/features/1/1/8/514811.jpg"
+          }
+        ],
+        "files": [
+          {
+            "file_id": 12922897,
+            "cd_number": 1,
+            "file_name": "The.Lord.of.the.Rings.2001.Extended.Remastered.1080p.BluRay.AV1.DDP5.1-dAV1nci"
+          }
+        ]
+      }
+    },
+    {
+      "id": "11968393",
+      "type": "subtitle",
+      "attributes": {
+        "subtitle_id": "11968393",
+        "language": "en",
+        "download_count": 401,
+        "new_download_count": 1759,
+        "hearing_impaired": false,
+        "hd": true,
+        "fps": 23.976,
+        "votes": 0,
+        "ratings": 0,
+        "from_trusted": false,
+        "foreign_parts_only": false,
+        "upload_date": "2026-09-20T20:24:00Z",
+        "ai_translated": false,
+        "nb_cd": 1,
+        "slug": "14053422-lotr-the-fellowship-of-the-ring-2001-multi-vff-1080p-bluray-remux-truehd-7-1-avc-xinedra84",
+        "thanks": 0,
+        "machine_translated": false,
+        "release": "LOTR.The.Fellowship.of.the.Ring.2001.MULTI.VFF.1080p.BLURAY.REMUX.TrueHD.7.1.AVC-Xinedra84",
+        "comments": "03:48:18.393\r\nOCR Extended Remastered\r\n\r\nFull release name, too long:\r\nThe.Lord.Of.The.Rings.The.Fellowship.of.the.Ring.2001.EXTENDED.REMASTERED.MULTI.VFF.1080p.BLURAY.REMUX.TrueHD.7.1.AVC-Xinedra84",
+        "legacy_subtitle_id": 14053422,
+        "legacy_uploader_id": 9995997,
+        "uploader": {
+          "uploader_id": 908707,
+          "name": "epongebob",
+          "rank": "Platinum Member"
+        },
+        "feature_details": {
+          "feature_id": 514811,
+          "feature_type": "Movie",
+          "year": 2001,
+          "title": "The Lord of the Rings: The Fellowship of the Ring",
+          "movie_name": "2001 - The Lord of the Rings: The Fellowship of the Ring",
+          "imdb_id": 120737,
+          "tmdb_id": 120
+        },
+        "url": "https://www.opensubtitles.com/en/subtitles/14053422-lotr-the-fellowship-of-the-ring-2001-multi-vff-1080p-bluray-remux-truehd-7-1-avc-xinedra84",
+        "related_links": [
+          {
+            "label": "All subtitles for the lord of the rings: the fellowship of the ring",
+            "url": "https://www.opensubtitles.com/en/movies/14053422-lotr-the-fellowship-of-the-ring-2001-multi-vff-1080p-bluray-remux-truehd-7-1-avc-xinedra84",
+            "img_url": "https://s3.opensubtitles.com/features/1/1/8/514811.jpg"
+          }
+        ],
+        "files": [
+          {
+            "file_id": 12849389,
+            "cd_number": 1,
+            "file_name": "Le Seigneur des anneaux La Communauté de lanneau (2001).6.eng"
+          }
+        ]
+      }
+    },
+    {
+      "id": "11968392",
+      "type": "subtitle",
+      "attributes": {
+        "subtitle_id": "11968392",
+        "language": "en",
+        "download_count": 162,
+        "new_download_count": 325,
+        "hearing_impaired": true,
+        "hd": true,
+        "fps": 23.976,
+        "votes": 0,
+        "ratings": 0,
+        "from_trusted": false,
+        "foreign_parts_only": false,
+        "upload_date": "2026-09-20T20:23:51Z",
+        "ai_translated": false,
+        "nb_cd": 1,
+        "slug": "lotr-the-fellowship-of-the-ring-2001-multi-vff-1080p-bluray-remux-truehd-7-1-avc-xinedra84",
+        "thanks": 1,
+        "machine_translated": false,
+        "release": "LOTR.The.Fellowship.of.the.Ring.2001.MULTI.VFF.1080p.BLURAY.REMUX.TrueHD.7.1.AVC-Xinedra84",
+        "comments": "03:48:18.393\r\nOCR Extended Remastered\r\n\r\nFull release name, too long:\r\nThe.Lord.Of.The.Rings.The.Fellowship.of.the.Ring.2001.EXTENDED.REMASTERED.MULTI.VFF.1080p.BLURAY.REMUX.TrueHD.7.1.AVC-Xinedra84",
+        "legacy_subtitle_id": 14053421,
+        "legacy_uploader_id": 9995997,
+        "uploader": {
+          "uploader_id": 908707,
+          "name": "epongebob",
+          "rank": "Platinum Member"
+        },
+        "feature_details": {
+          "feature_id": 514811,
+          "feature_type": "Movie",
+          "year": 2001,
+          "title": "The Lord of the Rings: The Fellowship of the Ring",
+          "movie_name": "2001 - The Lord of the Rings: The Fellowship of the Ring",
+          "imdb_id": 120737,
+          "tmdb_id": 120
+        },
+        "url": "https://www.opensubtitles.com/en/subtitles/lotr-the-fellowship-of-the-ring-2001-multi-vff-1080p-bluray-remux-truehd-7-1-avc-xinedra84",
+        "related_links": [
+          {
+            "label": "All subtitles for the lord of the rings: the fellowship of the ring",
+            "url": "https://www.opensubtitles.com/en/movies/lotr-the-fellowship-of-the-ring-2001-multi-vff-1080p-bluray-remux-truehd-7-1-avc-xinedra84",
+            "img_url": "https://s1.opensubtitles.com/features/1/1/8/514811.jpg"
+          }
+        ],
+        "files": [
+          {
+            "file_id": 12849388,
+            "cd_number": 1,
+            "file_name": "Le Seigneur des anneaux La Communauté de lanneau (2001).6.eng.sdh"
+          }
+        ]
+      }
+    },
+    {
+      "id": "11639030",
+      "type": "subtitle",
+      "attributes": {
+        "subtitle_id": "11639030",
+        "language": "en",
+        "download_count": 649,
+        "new_download_count": 2607,
+        "hearing_impaired": false,
+        "hd": true,
+        "fps": 23.976,
+        "votes": 2,
+        "ratings": 10,
+        "from_trusted": false,
+        "foreign_parts_only": false,
+        "upload_date": "2026-05-13T05:08:32Z",
+        "ai_translated": false,
+        "nb_cd": 1,
+        "slug": "theatrical-cut-2h58m-lord-of-the-rings-bluray",
+        "thanks": 2,
+        "machine_translated": false,
+        "release": "Theatrical Cut - 2h58m - Lord of the Rings BluRay",
+        "comments": "",
+        "legacy_subtitle_id": 13768556,
+        "legacy_uploader_id": 10596896,
+        "uploader": {
+          "uploader_id": null,
+          "name": "Anonymous",
+          "rank": "anonymous"
+        },
+        "feature_details": {
+          "feature_id": 514811,
+          "feature_type": "Movie",
+          "year": 2001,
+          "title": "The Lord of the Rings: The Fellowship of the Ring",
+          "movie_name": "2001 - Le Seigneur des anneaux : La Communauté de l'anneau",
+          "imdb_id": 120737,
+          "tmdb_id": 120
+        },
+        "url": "https://www.opensubtitles.com/en/subtitles/theatrical-cut-2h58m-lord-of-the-rings-bluray",
+        "related_links": [
+          {
+            "label": "All subtitles for the lord of the rings: the fellowship of the ring",
+            "url": "https://www.opensubtitles.com/en/movies/theatrical-cut-2h58m-lord-of-the-rings-bluray",
+            "img_url": "https://s3.opensubtitles.com/features/1/1/8/514811.jpg"
+          }
+        ],
+        "files": [
+          {
+            "file_id": 12548155,
+            "cd_number": 1,
+            "file_name": "Lord of the Rings BluRay"
+          }
+        ]
+      }
+    },
+    {
+      "id": "10833110",
+      "type": "subtitle",
+      "attributes": {
+        "subtitle_id": "10833110",
+        "language": "en",
+        "download_count": 1464,
+        "new_download_count": 3844,
+        "hearing_impaired": true,
+        "hd": true,
+        "fps": 0,
+        "votes": 1,
+        "ratings": 10,
+        "from_trusted": false,
+        "foreign_parts_only": false,
+        "upload_date": "2025-12-17T23:04:50Z",
+        "ai_translated": false,
+        "nb_cd": 1,
+        "slug": "extended-edition-2160p-35mm-sdr-v1-2",
+        "thanks": 6,
+        "machine_translated": false,
+        "release": "Extended Edition 2160p 35mm SDR v1.2",
+        "comments": "converted from pgs, corrected OCR errors",
+        "legacy_subtitle_id": 13432435,
+        "legacy_uploader_id": 3124895,
+        "uploader": {
+          "uploader_id": null,
+          "name": "Anonymous",
+          "rank": "anonymous"
+        },
+        "feature_details": {
+          "feature_id": 514811,
+          "feature_type": "Movie",
+          "year": 2001,
+          "title": "The Lord of the Rings: The Fellowship of the Ring",
+          "movie_name": "2001 - The Lord of the Rings: The Fellowship of the Ring",
+          "imdb_id": 120737,
+          "tmdb_id": 120
+        },
+        "url": "https://www.opensubtitles.com/en/subtitles/extended-edition-2160p-35mm-sdr-v1-2",
+        "related_links": [
+          {
+            "label": "All subtitles for the lord of the rings: the fellowship of the ring",
+            "url": "https://www.opensubtitles.com/en/movies/extended-edition-2160p-35mm-sdr-v1-2",
+            "img_url": "https://s1.opensubtitles.com/features/1/1/8/514811.jpg"
+          }
+        ],
+        "files": [
+          {
+            "file_id": 11736289,
+            "cd_number": 1,
+            "file_name": "The Lord of the Rings - The Fellowship of the Ring 2001 Extended Edition 2160p 35mm SDR v1.2"
+          }
+        ]
+      }
+    },
+    {
+      "id": "10802277",
+      "type": "subtitle",
+      "attributes": {
+        "subtitle_id": "10802277",
+        "language": "en",
+        "download_count": 1136,
+        "new_download_count": 2155,
+        "hearing_impaired": true,
+        "hd": true,
+        "fps": 23.976,
+        "votes": 1,
+        "ratings": 6,
+        "from_trusted": false,
+        "foreign_parts_only": false,
+        "upload_date": "2025-12-09T06:44:29Z",
+        "ai_translated": false,
+        "nb_cd": 1,
+        "slug": "extended-proper-2160p-bluray-remux-hevc-dts-hd-ma-truehd-7-1-atmos-fgt-mk",
+        "thanks": 5,
+        "machine_translated": false,
+        "release": "EXTENDED.PROPER.2160p.BluRay.REMUX.HEVC.DTS-HD.MA.TrueHD.7.1.Atmos-FGT.mk",
+        "comments": "03:48:18",
+        "legacy_subtitle_id": 13417588,
+        "legacy_uploader_id": 9761632,
+        "uploader": {
+          "uploader_id": null,
+          "name": "Anonymous",
+          "rank": "anonymous"
+        },
+        "feature_details": {
+          "feature_id": 514811,
+          "feature_type": "Movie",
+          "year": 2001,
+          "title": "The Lord of the Rings: The Fellowship of the Ring",
+          "movie_name": "2001 - The Lord of the Rings: The Fellowship of the Ring",
+          "imdb_id": 120737,
+          "tmdb_id": 120
+        },
+        "url": "https://www.opensubtitles.com/en/subtitles/extended-proper-2160p-bluray-remux-hevc-dts-hd-ma-truehd-7-1-atmos-fgt-mk",
+        "related_links": [
+          {
+            "label": "All subtitles for the lord of the rings: the fellowship of the ring",
+            "url": "https://www.opensubtitles.com/en/movies/extended-proper-2160p-bluray-remux-hevc-dts-hd-ma-truehd-7-1-atmos-fgt-mk",
+            "img_url": "https://s1.opensubtitles.com/features/1/1/8/514811.jpg"
+          }
+        ],
+        "files": [
+          {
+            "file_id": 11706129,
+            "cd_number": 1,
+            "file_name": "The.Lord.of.the.Rings.2001.EXTENDED.PROPER.2160p.BluRay.REMUX.HEVC.DTS-HD.MA.TrueHD.7.1.Atmos-FGT.en-HI"
+          }
+        ]
+      }
+    }
+  ]
+}

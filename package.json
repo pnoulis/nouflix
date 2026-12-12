@@ -20,17 +20,19 @@
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@html-eslint/eslint-plugin": "^0.69.0",
-    "@types/node": "^26.6.11",
+    "@types/node": "^26.6.12",
+    "@types/ws": "^8.18.2",
     "eslint": "^10.16.0",
     "eslint-config-prettier": "^10.2.0",
     "globals": "^17.15.0",
-    "nodemon": "^3.1.14",
+    "nodemon": "^3.1.11",
     "prettier": "^3.10.2",
     "ts-patch": "^4.0.1",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.75.0"
   },
   "dependencies": {
-    "typia": "^12.2.1"
+    "typia": "^12.2.1",
+    "ws": "^8.23.2"
   }
 }

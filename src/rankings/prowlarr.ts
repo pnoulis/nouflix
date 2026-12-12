@@ -1,4 +1,4 @@
-import type { ProwlarrSearchResult } from "../prowlarr.ts";
+import type { ProwlarrSearchResult } from "../indexers/prowlarr.types.ts";
 import type { FieldRule, RankedItem } from "./rankings.types.ts";
 import { rankItems, toNonNegativeNumber } from "./rankings.ts";
 

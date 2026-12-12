@@ -1,16 +1,65 @@
 name: nouflix
 
 services:
-  prowlarr:
-    build: ./docker/prowlarr
+  torrent-indexer:
+    build: ./services/prowlarr
     image: nouflix/prowlarr
-    container_name: nouflix-prowlarr
+    container_name: nouflix-torrent-indexer
     environment:
       - PUID=${PUID:-1000}
       - PGID=${PGID:-1000}
       - TZ=Europe/Athens
     volumes:
-      - ./prowlarr-config:/config
+      - ./var/prowlarr-config:/config
     ports:
-      - 9696:9696
+      - ${TORRENT_INDEXER_PORT:-9696}:9696
     restart: unless-stopped
+
+  torrent-client-leecher:
+    build: ./services/transmission
+    image: nouflix/transmission
+    container_name: nouflix-torrent-client-leecher
+    environment:
+      - PUID=${PUID:-1000}
+      - PGID=${PGID:-1000}
+      - TZ=Europe/Athens
+      - USER=${TORRENT_CLIENT_USER:-}
+      - PASS=${TORRENT_CLIENT_PASS:-}
+    volumes:
+      - ./var/transmission-config:/config
+      - ./var/downloads:/downloads
+      - ./var/watch:/watch
+    ports:
+      - ${TORRENT_CLIENT_RPC_PORT:-9092}:9091
+      - ${TORRENT_CLIENT_PEER_PORT:-51414}:51413
+      - ${TORRENT_CLIENT_PEER_PORT:-51414}:51413/udp
+    restart: unless-stopped
+
+  torrent-client-seeder:
+    build: ./services/transmission
+    image: nouflix/transmission
+    container_name: nouflix-torrent-client-seeder
+    profiles:
+      - test
+    environment:
+      - PUID=${PUID:-1000}
+      - PGID=${PGID:-1000}
+      - TZ=Europe/Athens
+    volumes:
+      - ./tests/data:/downloads/complete:ro
+      - ./services/transmission/seed-init.sh:/custom-cont-init.d/99-seed-torrents.sh:ro
+    ports:
+      - ${TORRENT_SEEDER_RPC_PORT:-9093}:9091
+    restart: "no"
+
+  torrent-tracker:
+    build: ./services/torrent-tracker
+    image: nouflix/torrent-tracker
+    container_name: nouflix-torrent-tracker
+    profiles:
+      - test
+    environment:
+      - TRACKER_PORT=6969
+    ports:
+      - ${TORRENT_TRACKER_PORT:-6969}:6969
+    restart: "no"

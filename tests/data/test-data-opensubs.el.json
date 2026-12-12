@@ -1,0 +1,568 @@
+{
+  "total_pages": 5,
+  "total_count": 50,
+  "per_page": 10,
+  "page": 1,
+  "data": [
+    {
+      "id": "11003212",
+      "type": "subtitle",
+      "attributes": {
+        "subtitle_id": "11003212",
+        "language": "el",
+        "download_count": 440,
+        "new_download_count": 222,
+        "hearing_impaired": false,
+        "hd": true,
+        "fps": 0,
+        "votes": 0,
+        "ratings": 0,
+        "from_trusted": true,
+        "foreign_parts_only": false,
+        "upload_date": "2026-02-06T22:33:24Z",
+        "ai_translated": false,
+        "nb_cd": 1,
+        "slug": "the-lord-of-the-rings-the-fellowship-of-the-ring-2002-1080p-amzn-web-dl-h-264_-official",
+        "thanks": 0,
+        "machine_translated": false,
+        "release": "The.Lord.of.the.Rings.The.Fellowship.of.the.Ring.2002.1080p.AMZN.WEB-DL.H.264_[OFFiCiAL]",
+        "comments": "✔️ ΕΠΙΣΗΜΟΙ ΥΠΟΤΙΤΛΟΙ ✔️",
+        "legacy_subtitle_id": 13559060,
+        "legacy_uploader_id": 9800906,
+        "uploader": {
+          "uploader_id": 1616235,
+          "name": "-official-",
+          "rank": "Administrator"
+        },
+        "feature_details": {
+          "feature_id": 514811,
+          "feature_type": "Movie",
+          "year": 2001,
+          "title": "The Lord of the Rings: The Fellowship of the Ring",
+          "movie_name": "2001 - Ο Άρχοντας Των Δαχτυλιδιών: Η Συντροφιά Του Δαχτυλιδιού",
+          "imdb_id": 120737,
+          "tmdb_id": 120
+        },
+        "url": "https://www.opensubtitles.com/el/subtitles/the-lord-of-the-rings-the-fellowship-of-the-ring-2002-1080p-amzn-web-dl-h-264_-official",
+        "related_links": [
+          {
+            "label": "All subtitles for the lord of the rings: the fellowship of the ring",
+            "url": "https://www.opensubtitles.com/el/movies/the-lord-of-the-rings-the-fellowship-of-the-ring-2002-1080p-amzn-web-dl-h-264_-official",
+            "img_url": "https://s8.opensubtitles.com/features/1/1/8/514811.jpg"
+          }
+        ],
+        "files": [
+          {
+            "file_id": 11899896,
+            "cd_number": 1,
+            "file_name": "The.Lord.of.the.Rings.The.Fellowship.of.the.Ring.2002.1080p.AMZN.WEB-DL.H.264_[OFFiCiAL]"
+          }
+        ]
+      }
+    },
+    {
+      "id": "11021271",
+      "type": "subtitle",
+      "attributes": {
+        "subtitle_id": "11021271",
+        "language": "el",
+        "download_count": 748,
+        "new_download_count": 185,
+        "hearing_impaired": false,
+        "hd": true,
+        "fps": 0,
+        "votes": 0,
+        "ratings": 0,
+        "from_trusted": true,
+        "foreign_parts_only": false,
+        "upload_date": "2026-02-05T19:33:59Z",
+        "ai_translated": false,
+        "nb_cd": 1,
+        "slug": "the-lord-of-the-rings-the-fellowship-of-the-ring-2001-1080p-nf-web-dl-h-264_-official",
+        "thanks": 0,
+        "machine_translated": false,
+        "release": "The.Lord.of.the.Rings.The.Fellowship.of.the.Ring.2001.1080p.NF.WEB-DL.H.264_[OFFiCiAL]",
+        "comments": "✔️ ΕΠΙΣΗΜΟΙ ΥΠΟΤΙΤΛΟΙ ✔️",
+        "legacy_subtitle_id": 13555596,
+        "legacy_uploader_id": 9800906,
+        "uploader": {
+          "uploader_id": 1616235,
+          "name": "-official-",
+          "rank": "Administrator"
+        },
+        "feature_details": {
+          "feature_id": 514811,
+          "feature_type": "Movie",
+          "year": 2001,
+          "title": "The Lord of the Rings: The Fellowship of the Ring",
+          "movie_name": "2001 - Ο Άρχοντας Των Δαχτυλιδιών: Η Συντροφιά Του Δαχτυλιδιού",
+          "imdb_id": 120737,
+          "tmdb_id": 120
+        },
+        "url": "https://www.opensubtitles.com/el/subtitles/the-lord-of-the-rings-the-fellowship-of-the-ring-2001-1080p-nf-web-dl-h-264_-official",
+        "related_links": [
+          {
+            "label": "All subtitles for the lord of the rings: the fellowship of the ring",
+            "url": "https://www.opensubtitles.com/el/movies/the-lord-of-the-rings-the-fellowship-of-the-ring-2001-1080p-nf-web-dl-h-264_-official",
+            "img_url": "https://s8.opensubtitles.com/features/1/1/8/514811.jpg"
+          }
+        ],
+        "files": [
+          {
+            "file_id": 11917739,
+            "cd_number": 1,
+            "file_name": "The.Lord.of.the.Rings.The.Fellowship.of.the.Ring.2001.1080p.NF.WEB-DL.H.264_[OFFiCiAL]"
+          }
+        ]
+      }
+    },
+    {
+      "id": "6340020",
+      "type": "subtitle",
+      "attributes": {
+        "subtitle_id": "6340020",
+        "language": "el",
+        "download_count": 911,
+        "new_download_count": 459,
+        "hearing_impaired": false,
+        "hd": true,
+        "fps": 23.976,
+        "votes": 0,
+        "ratings": 0,
+        "from_trusted": false,
+        "foreign_parts_only": false,
+        "upload_date": "2022-02-18T19:24:21Z",
+        "ai_translated": false,
+        "nb_cd": 1,
+        "slug": "the-lord-of-the-rings-the-fellowship-of-the-ring-2001-extended-version-uhd-2160p",
+        "thanks": 0,
+        "machine_translated": false,
+        "release": "The Lord of the Rings The Fellowship of the Ring (2001) Extended Version UHD 2160P",
+        "comments": "SUB RIP/ΔΙΟΡΘΩΣΕΙΣ LONEWOLF47 UHD 2160P",
+        "legacy_subtitle_id": 8984973,
+        "legacy_uploader_id": 6280741,
+        "uploader": {
+          "uploader_id": 267360,
+          "name": "lonewolf47",
+          "rank": "Sub leecher"
+        },
+        "feature_details": {
+          "feature_id": 514811,
+          "feature_type": "Movie",
+          "year": 2001,
+          "title": "The Lord of the Rings: The Fellowship of the Ring",
+          "movie_name": "2001 - The Lord of the Rings: The Fellowship of the Ring",
+          "imdb_id": 120737,
+          "tmdb_id": 120
+        },
+        "url": "https://www.opensubtitles.com/el/subtitles/the-lord-of-the-rings-the-fellowship-of-the-ring-2001-extended-version-uhd-2160p",
+        "related_links": [
+          {
+            "label": "All subtitles for the lord of the rings: the fellowship of the ring",
+            "url": "https://www.opensubtitles.com/el/movies/the-lord-of-the-rings-the-fellowship-of-the-ring-2001-extended-version-uhd-2160p",
+            "img_url": "https://s7.opensubtitles.com/features/1/1/8/514811.jpg"
+          }
+        ],
+        "files": [
+          {
+            "file_id": 7224292,
+            "cd_number": 1,
+            "file_name": "The Lord of the Rings The Fellowship of the Ring (2001) Extended Version"
+          }
+        ]
+      }
+    },
+    {
+      "id": "5607284",
+      "type": "subtitle",
+      "attributes": {
+        "subtitle_id": "5607284",
+        "language": "el",
+        "download_count": 1889,
+        "new_download_count": 267,
+        "hearing_impaired": false,
+        "hd": true,
+        "fps": 0,
+        "votes": 0,
+        "ratings": 0,
+        "from_trusted": false,
+        "foreign_parts_only": false,
+        "upload_date": "2020-12-13T06:27:49Z",
+        "ai_translated": false,
+        "nb_cd": 1,
+        "slug": "the-lord-of-the-rings-2001-extended-the-fellowship-of-the-ring-all-bdrips-dvd",
+        "thanks": 4,
+        "machine_translated": false,
+        "release": "The Lord of The Rings.2001(EXTENDED).The Fellowship of The Ring.(All BDRips)-DVD",
+        "comments": "",
+        "legacy_subtitle_id": 8457873,
+        "legacy_uploader_id": 6962025,
+        "uploader": {
+          "uploader_id": 227894,
+          "name": "glykos69",
+          "rank": "Gold member"
+        },
+        "feature_details": {
+          "feature_id": 514811,
+          "feature_type": "Movie",
+          "year": 2001,
+          "title": "The Lord of the Rings: The Fellowship of the Ring",
+          "movie_name": "2001 - The Lord of the Rings: The Fellowship of the Ring",
+          "imdb_id": 120737,
+          "tmdb_id": 120
+        },
+        "url": "https://www.opensubtitles.com/el/subtitles/the-lord-of-the-rings-2001-extended-the-fellowship-of-the-ring-all-bdrips-dvd",
+        "related_links": [
+          {
+            "label": "All subtitles for the lord of the rings: the fellowship of the ring",
+            "url": "https://www.opensubtitles.com/el/movies/the-lord-of-the-rings-2001-extended-the-fellowship-of-the-ring-all-bdrips-dvd",
+            "img_url": "https://s7.opensubtitles.com/features/1/1/8/514811.jpg"
+          }
+        ],
+        "files": [
+          {
+            "file_id": 6643141,
+            "cd_number": 1,
+            "file_name": "The Lord of The Rings.2001(EXTENDED).The Fellowship of The Ring.(All BDRips)-DVD"
+          }
+        ]
+      }
+    },
+    {
+      "id": "4877498",
+      "type": "subtitle",
+      "attributes": {
+        "subtitle_id": "4877498",
+        "language": "el",
+        "download_count": 6750,
+        "new_download_count": 383,
+        "hearing_impaired": false,
+        "hd": true,
+        "fps": 23.976,
+        "votes": 0,
+        "ratings": 0,
+        "from_trusted": false,
+        "foreign_parts_only": false,
+        "upload_date": "2019-07-12T20:59:32Z",
+        "ai_translated": false,
+        "nb_cd": 1,
+        "slug": "the-lord-of-the-rings-trilogy-extended-720p-bluray-nhd-x264-nhan",
+        "thanks": 8,
+        "machine_translated": false,
+        "release": "The Lord Of The Rings Trilogy Extended 720p BluRay nHD x264-NhaN",
+        "comments": "Διορθώσεις στην αρχική μετάφραση, την γραμματική, το συντακτικό και στην δομή των υποτίτλων.\r\nExtended version.",
+        "legacy_subtitle_id": 7830669,
+        "legacy_uploader_id": 6881246,
+        "uploader": {
+          "uploader_id": null,
+          "name": "Anonymous",
+          "rank": "anonymous"
+        },
+        "feature_details": {
+          "feature_id": 514811,
+          "feature_type": "Movie",
+          "year": 2001,
+          "title": "The Lord of the Rings: The Fellowship of the Ring",
+          "movie_name": "2001 - The Lord of the Rings: The Fellowship of the Ring",
+          "imdb_id": 120737,
+          "tmdb_id": 120
+        },
+        "url": "https://www.opensubtitles.com/el/subtitles/the-lord-of-the-rings-trilogy-extended-720p-bluray-nhd-x264-nhan",
+        "related_links": [
+          {
+            "label": "All subtitles for the lord of the rings: the fellowship of the ring",
+            "url": "https://www.opensubtitles.com/el/movies/the-lord-of-the-rings-trilogy-extended-720p-bluray-nhd-x264-nhan",
+            "img_url": "https://s9.opensubtitles.com/features/1/1/8/514811.jpg"
+          }
+        ],
+        "files": [
+          {
+            "file_id": 5000830,
+            "cd_number": 1,
+            "file_name": "2001 The Lord Of The Rings; The Fellowship Of The Ring (Extended) (1280x532 AC3).Greek"
+          }
+        ]
+      }
+    },
+    {
+      "id": "4803472",
+      "type": "subtitle",
+      "attributes": {
+        "subtitle_id": "4803472",
+        "language": "el",
+        "download_count": 2679,
+        "new_download_count": 461,
+        "hearing_impaired": false,
+        "hd": true,
+        "fps": 23.976,
+        "votes": 0,
+        "ratings": 0,
+        "from_trusted": false,
+        "foreign_parts_only": false,
+        "upload_date": "2019-04-03T23:32:35Z",
+        "ai_translated": false,
+        "nb_cd": 1,
+        "slug": "the-lord-of-the-rings-the-fellowship-of-the-ring-2001-ee-1080p-bluray-x265-10bit-tigole",
+        "thanks": 6,
+        "machine_translated": false,
+        "release": "The Lord of the Rings - The Fellowship of the Ring (2001) EE (1080p BluRay x265 10bit Tigole)",
+        "comments": "Υποδειγματικοί Υπότιτλοι από Vala, σύμφωνα με την μετάφραση των βιβλίων.\nΕγώ έκανα μονάχα τον συγχρονισμό.",
+        "legacy_subtitle_id": 7707985,
+        "legacy_uploader_id": 6529768,
+        "uploader": {
+          "uploader_id": 83759,
+          "name": "boyancy",
+          "rank": "Gold Member"
+        },
+        "feature_details": {
+          "feature_id": 514811,
+          "feature_type": "Movie",
+          "year": 2001,
+          "title": "The Lord of the Rings: The Fellowship of the Ring",
+          "movie_name": "2001 - The Lord of the Rings: The Fellowship of the Ring",
+          "imdb_id": 120737,
+          "tmdb_id": 120
+        },
+        "url": "https://www.opensubtitles.com/el/subtitles/the-lord-of-the-rings-the-fellowship-of-the-ring-2001-ee-1080p-bluray-x265-10bit-tigole",
+        "related_links": [
+          {
+            "label": "All subtitles for the lord of the rings: the fellowship of the ring",
+            "url": "https://www.opensubtitles.com/el/movies/the-lord-of-the-rings-the-fellowship-of-the-ring-2001-ee-1080p-bluray-x265-10bit-tigole",
+            "img_url": "https://s4.opensubtitles.com/features/1/1/8/514811.jpg"
+          }
+        ],
+        "files": [
+          {
+            "file_id": 4926722,
+            "cd_number": 1,
+            "file_name": "The Lord of the Rings - The Fellowship of the Ring (2001) EE (1080p BluRay x265 10bit Tigole)"
+          }
+        ]
+      }
+    },
+    {
+      "id": "252906",
+      "type": "subtitle",
+      "attributes": {
+        "subtitle_id": "252906",
+        "language": "el",
+        "download_count": 1017,
+        "new_download_count": 210,
+        "hearing_impaired": false,
+        "hd": true,
+        "fps": 23.976,
+        "votes": 0,
+        "ratings": 0,
+        "from_trusted": false,
+        "foreign_parts_only": false,
+        "upload_date": "2017-12-11T00:36:24Z",
+        "ai_translated": false,
+        "nb_cd": 1,
+        "slug": "7188060-the-lord-of-the-rings-the-fellowship-of-the-ring-extended-editions-2001-1080p-bluray-x264-dts-wiki",
+        "thanks": 4,
+        "machine_translated": false,
+        "release": "the-lord-of-the-rings-the-fellowship-of-the-ring-extended-editions-2001-1080p-bluray-x264-dts-wiki-",
+        "comments": "",
+        "legacy_subtitle_id": 7188060,
+        "legacy_uploader_id": 0,
+        "uploader": {
+          "uploader_id": 3282,
+          "name": "os-auto",
+          "rank": "Application Developers"
+        },
+        "feature_details": {
+          "feature_id": 514811,
+          "feature_type": "Movie",
+          "year": 2001,
+          "title": "The Lord of the Rings: The Fellowship of the Ring",
+          "movie_name": "2001 - The Lord of the Rings: The Fellowship of the Ring",
+          "imdb_id": 120737,
+          "tmdb_id": 120
+        },
+        "url": "https://www.opensubtitles.com/el/subtitles/7188060-the-lord-of-the-rings-the-fellowship-of-the-ring-extended-editions-2001-1080p-bluray-x264-dts-wiki",
+        "related_links": [
+          {
+            "label": "All subtitles for the lord of the rings: the fellowship of the ring",
+            "url": "https://www.opensubtitles.com/el/movies/7188060-the-lord-of-the-rings-the-fellowship-of-the-ring-extended-editions-2001-1080p-bluray-x264-dts-wiki",
+            "img_url": "https://s2.opensubtitles.com/features/1/1/8/514811.jpg"
+          }
+        ],
+        "files": [
+          {
+            "file_id": 268728,
+            "cd_number": 1,
+            "file_name": "the-lord-of-the-rings-the-fellowship-of-the-ring-extended-editions-2001-1080p-bluray-x264-"
+          }
+        ]
+      }
+    },
+    {
+      "id": "252829",
+      "type": "subtitle",
+      "attributes": {
+        "subtitle_id": "252829",
+        "language": "el",
+        "download_count": 9914,
+        "new_download_count": 371,
+        "hearing_impaired": false,
+        "hd": true,
+        "fps": 23.976,
+        "votes": 0,
+        "ratings": 0,
+        "from_trusted": false,
+        "foreign_parts_only": false,
+        "upload_date": "2017-11-18T00:38:23Z",
+        "ai_translated": false,
+        "nb_cd": 1,
+        "slug": "7163222-the-lord-of-the-rings-the-fellowship-of-the-ring-extended-2001-720p-brrip-x264-bokutox-yify",
+        "thanks": 2,
+        "machine_translated": false,
+        "release": "The.Lord.of.the.Rings.the.Fellowship.of.the.Ring.EXTENDED.2001.720p.BrRip.x264.BOKUTOX.YIFY",
+        "comments": "",
+        "legacy_subtitle_id": 7163222,
+        "legacy_uploader_id": 0,
+        "uploader": {
+          "uploader_id": 3282,
+          "name": "os-auto",
+          "rank": "Application Developers"
+        },
+        "feature_details": {
+          "feature_id": 514811,
+          "feature_type": "Movie",
+          "year": 2001,
+          "title": "The Lord of the Rings: The Fellowship of the Ring",
+          "movie_name": "2001 - The Lord of the Rings: The Fellowship of the Ring",
+          "imdb_id": 120737,
+          "tmdb_id": 120
+        },
+        "url": "https://www.opensubtitles.com/el/subtitles/7163222-the-lord-of-the-rings-the-fellowship-of-the-ring-extended-2001-720p-brrip-x264-bokutox-yify",
+        "related_links": [
+          {
+            "label": "All subtitles for the lord of the rings: the fellowship of the ring",
+            "url": "https://www.opensubtitles.com/el/movies/7163222-the-lord-of-the-rings-the-fellowship-of-the-ring-extended-2001-720p-brrip-x264-bokutox-yify",
+            "img_url": "https://s3.opensubtitles.com/features/1/1/8/514811.jpg"
+          }
+        ],
+        "files": [
+          {
+            "file_id": 268640,
+            "cd_number": 1,
+            "file_name": "The.Lord.of.the.Rings.the.Fellowship.of.the.Ring.EXTENDED.2001.720p.BrRip.x264.BOKUTOX.YIFY"
+          }
+        ]
+      }
+    },
+    {
+      "id": "252498",
+      "type": "subtitle",
+      "attributes": {
+        "subtitle_id": "252498",
+        "language": "el",
+        "download_count": 574,
+        "new_download_count": 95,
+        "hearing_impaired": false,
+        "hd": true,
+        "fps": 23.976,
+        "votes": 0,
+        "ratings": 0,
+        "from_trusted": false,
+        "foreign_parts_only": false,
+        "upload_date": "2017-06-25T15:40:00Z",
+        "ai_translated": false,
+        "nb_cd": 1,
+        "slug": "the-lord-of-the-rings-the-fellowship-of-the-ring-2001-ee-1080p-x265-10bit-joy",
+        "thanks": 1,
+        "machine_translated": false,
+        "release": "The Lord of the Rings - The Fellowship of the Ring 2001 EE (1080p x265 10bit Joy)",
+        "comments": "",
+        "legacy_subtitle_id": 7022201,
+        "legacy_uploader_id": 0,
+        "uploader": {
+          "uploader_id": 3282,
+          "name": "os-auto",
+          "rank": "Application Developers"
+        },
+        "feature_details": {
+          "feature_id": 514811,
+          "feature_type": "Movie",
+          "year": 2001,
+          "title": "The Lord of the Rings: The Fellowship of the Ring",
+          "movie_name": "2001 - Ο Άρχοντας Των Δαχτυλιδιών: Η Συντροφιά Του Δαχτυλιδιού",
+          "imdb_id": 120737,
+          "tmdb_id": 120
+        },
+        "url": "https://www.opensubtitles.com/el/subtitles/the-lord-of-the-rings-the-fellowship-of-the-ring-2001-ee-1080p-x265-10bit-joy",
+        "related_links": [
+          {
+            "label": "All subtitles for the lord of the rings: the fellowship of the ring",
+            "url": "https://www.opensubtitles.com/el/movies/the-lord-of-the-rings-the-fellowship-of-the-ring-2001-ee-1080p-x265-10bit-joy",
+            "img_url": "https://s4.opensubtitles.com/features/1/1/8/514811.jpg"
+          }
+        ],
+        "files": [
+          {
+            "file_id": 268248,
+            "cd_number": 1,
+            "file_name": "The Lord of the Rings - The Fellowship of the Ring 2001 EE (1080p x265 10bit Joy)"
+          }
+        ]
+      }
+    },
+    {
+      "id": "252428",
+      "type": "subtitle",
+      "attributes": {
+        "subtitle_id": "252428",
+        "language": "el",
+        "download_count": 551,
+        "new_download_count": 84,
+        "hearing_impaired": false,
+        "hd": false,
+        "fps": 0,
+        "votes": 0,
+        "ratings": 0,
+        "from_trusted": false,
+        "foreign_parts_only": false,
+        "upload_date": "2017-05-01T07:44:23Z",
+        "ai_translated": false,
+        "nb_cd": 1,
+        "slug": "the-fellowship-of-the-ring-2001-extended-edition-gre",
+        "thanks": 2,
+        "machine_translated": false,
+        "release": "The Fellowship Of The Ring 2001 [Extended Edition]-gre",
+        "comments": "",
+        "legacy_subtitle_id": 6965704,
+        "legacy_uploader_id": 0,
+        "uploader": {
+          "uploader_id": 3282,
+          "name": "os-auto",
+          "rank": "Application Developers"
+        },
+        "feature_details": {
+          "feature_id": 514811,
+          "feature_type": "Movie",
+          "year": 2001,
+          "title": "The Lord of the Rings: The Fellowship of the Ring",
+          "movie_name": "2001 - The Lord of the Rings: The Fellowship of the Ring",
+          "imdb_id": 120737,
+          "tmdb_id": 120
+        },
+        "url": "https://www.opensubtitles.com/el/subtitles/the-fellowship-of-the-ring-2001-extended-edition-gre",
+        "related_links": [
+          {
+            "label": "All subtitles for the lord of the rings: the fellowship of the ring",
+            "url": "https://www.opensubtitles.com/el/movies/the-fellowship-of-the-ring-2001-extended-edition-gre",
+            "img_url": "https://s3.opensubtitles.com/features/1/1/8/514811.jpg"
+          }
+        ],
+        "files": [
+          {
+            "file_id": 268163,
+            "cd_number": 1,
+            "file_name": "The Fellowship Of The Ring 2001 [Extended Edition]-gre"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 import URL from "node:url";
 import typia, { type IValidation } from "typia";
 import type { OpenSub, OpenSubSearchResponse } from "./opensubs.types.ts";
-import type { TLanguage } from "./constants.ts";
+import type { TLanguage } from "../constants.ts";
 
 // https://opensubtitles.stoplight.io/docs/opensubtitles-api/e3750fd63a100-getting-started
 

@@ -1,4 +1,4 @@
-import type { OpenSub, OpenSubAttrs } from "../opensubs.types.ts";
+import type { OpenSub, OpenSubAttrs } from "../subtitles/opensubs.types.ts";
 import type { FieldRule, RankedItem } from "./rankings.types.ts";
 import { rankItems, toNonNegativeNumber } from "./rankings.ts";
 

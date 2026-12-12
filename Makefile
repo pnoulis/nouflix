@@ -31,17 +31,24 @@ ESLINT						= $(NODE_MODULES)/.bin/eslint
 ESLINT_FLAGS			= --config $(SRCDIR_TOP)/eslint.config.mjs --max-warnings=0 --no-warn-ignored
 NODEMON						= $(NODE_MODULES)/.bin/nodemon
 
-.PHONY: all build dev check format format-all lint lint-all
+.PHONY: all build build-tests dev check format format-all lint lint-all
 all: build
 
 build:
 	$(TSC) $(TSC_FLAGS)
 
+build-tests:
+	$(TSC) --project $(SRCDIR_TOP)/tests/tsconfig.json
+
 dev:
 	$(NODEMON) --watch $(SRCDIR) -e ts,tsx,js,jsx,css --exec "make build"
 
+test: build-tests
+	$(NODE) --test build/tests/*.test.js
+
 check:
-	$(TSC) $(TSC_FLAGS) --noEmit
+	$(TSC) --project $(SRCDIR_TOP)/tsconfig.json --noEmit
+	$(TSC) --project $(SRCDIR_TOP)/tests/tsconfig.json --noEmit
 
 format-all:
 	$(PRETTIER) $(PRETTIER_FLAGS) .

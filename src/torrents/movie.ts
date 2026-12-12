@@ -1,8 +1,8 @@
-import typia, { type IValidation } from "typia";
+import typia from "typia";
 
 export type MovieQuery = {
-  title: string;
-  imdbid?: string;
+  title?: string;
+  imdbId?: string;
   year?: number;
 };
 

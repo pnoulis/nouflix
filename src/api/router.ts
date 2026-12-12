@@ -6,6 +6,7 @@ import {
   ErrMsg,
 } from "./api.types.ts";
 import { searchTorrent } from "./routes/searchTorrent.ts";
+import { searchSubtitle } from "./routes/searchSubtitle.ts";
 
 export async function router(ctx: Context, next: Next) {
   let result: unknown;
@@ -18,6 +19,8 @@ export async function router(ctx: Context, next: Next) {
       result = await searchTorrent(ctx);
       break;
     case "subtitle.search":
+      result = await searchSubtitle(ctx);
+      break;
     default:
       throw new ApiError(ErrCode.MethodNotFound, ErrMsg.ERR_NOT_FOUND, {
         method: ctx.req.method,

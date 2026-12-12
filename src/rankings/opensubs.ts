@@ -1,4 +1,4 @@
-import type { OpenSub, OpenSubAttrs } from "../subtitles/opensubs.types.ts";
+import type { Subtitle, Attrs } from "../subtitles/opensubs.types.ts";
 import type { FieldRule, RankedItem } from "./rankings.types.ts";
 import { rankItems, toNonNegativeNumber } from "./rankings.ts";
 
@@ -20,14 +20,14 @@ const DEFAULT_OPENSUB_WEIGHTS: OpenSubWeights = {
 
 const RATING_PRIOR_VOTES = 5;
 
-function dampedRating(attrs: OpenSubAttrs): number {
+function dampedRating(attrs: Attrs): number {
   const votes = toNonNegativeNumber(attrs.votes);
   const ratings = toNonNegativeNumber(attrs.ratings);
   if (votes === 0 || ratings === 0) return 0;
   return (votes * ratings) / (votes + RATING_PRIOR_VOTES);
 }
 
-export function rankOpenSubs<T extends OpenSub>(
+export function rankOpenSubs<T extends Subtitle>(
   subtitles: readonly T[],
   weights: Partial<OpenSubWeights> = {},
 ): RankedItem<T>[] {

@@ -1,7 +1,14 @@
-import URL from "node:url";
+import { URL } from "node:url";
 import typia, { type IValidation } from "typia";
-import type { OpenSub, OpenSubSearchResponse } from "./opensubs.types.ts";
-import type { TLanguage } from "../constants.ts";
+import {
+  type Subtitle,
+  type SearchResponse,
+  type SearchParams,
+  SearchType,
+  MovieSearchParam,
+} from "./opensubs.types.ts";
+import type { Language } from "../misc.types.ts";
+import type { SubtitleQuery } from "./subtitle.ts";
 
 // https://opensubtitles.stoplight.io/docs/opensubtitles-api/e3750fd63a100-getting-started
 
@@ -9,22 +16,53 @@ const OPENSUBS_NAME: string = "opensubtitles.com";
 const OPENSUBS_API_URI: string = "https://api.opensubtitles.com";
 const OPENSUBS_API_KEY: string = "Fcs699igKPQR6IDezICEHAKTFYYONTle";
 
-export const validateOpenSub: (input: unknown) => typia.IValidation<OpenSub> =
-  typia.createValidate<OpenSub>();
+export const validateSubtitle: (input: unknown) => typia.IValidation<Subtitle> =
+  typia.createValidate<Subtitle>();
 
-export async function searchOpenSubs(
-  imdbId: string,
-  language: TLanguage,
-  year: number,
-): Promise<OpenSubSearchResponse | Error> {
-  const url = new URL.URL("/api/v1/subtitles", OPENSUBS_API_URI);
+export function buildSearchUrl<P extends string>(
+  searchType: SearchType,
+  language: Language,
+  title?: string | null,
+  params?: SearchParams<P>,
+): URL {
+  const url = new URL("/api/v1/subtitles", OPENSUBS_API_URI);
+  let hasCriteria = false;
 
-  url.searchParams.set("imdb_id", imdbId);
+  if (title?.trim()) {
+    url.searchParams.set("query", title.trim());
+    hasCriteria = true;
+  }
+
+  if (params) {
+    for (const [k, v] of params) {
+      let value = String(v).trim();
+      if (k === MovieSearchParam.ImdbId) {
+        value = value.replace(/^tt0*/i, "");
+      }
+      if (!value) continue;
+      url.searchParams.set(k, value);
+      hasCriteria = true;
+    }
+  }
+
+  if (!hasCriteria) {
+    throw new Error(
+      "OpenSubtitles search requires a title or search parameters",
+    );
+  }
+
   url.searchParams.set("languages", language);
-  url.searchParams.set("type", "movie");
-  url.searchParams.set("year", year.toString());
+  url.searchParams.set("type", searchType);
 
-  console.log(url);
+  return url;
+}
+
+export async function searchMovie(
+  language: Language,
+  title?: string | null,
+  params?: SearchParams<MovieSearchParam>,
+): Promise<SearchResponse> {
+  const url = buildSearchUrl(SearchType.Movie, language, title, params);
 
   const res = await fetch(url, {
     method: "GET",
@@ -40,15 +78,39 @@ export async function searchOpenSubs(
     throw new Error("[WARNING] OpenSubtitles search failed", { cause: res });
   }
 
-  return (await res.json()) as OpenSubSearchResponse;
+  return (await res.json()) as SearchResponse;
 }
 
-export function processOpenSubSearchResponse(res: OpenSubSearchResponse): {
-  data: OpenSub[];
-  errors: { data: OpenSub | undefined; errors: IValidation.IError[] }[];
+export async function searchMovieAgent(
+  query: SubtitleQuery,
+): Promise<SearchResponse> {
+  let res: SearchResponse;
+  const searchParams: SearchParams<MovieSearchParam> = new Map();
+
+  // 1. Try ImdbId first
+  if (query.imdbId?.trim()) {
+    searchParams.set(MovieSearchParam.ImdbId, query.imdbId);
+    res = await searchMovie(query.language, null, searchParams);
+    if (res.data.length > 0 || !query.title?.trim()) return res;
+  }
+
+  // 2. Try title + year
+  if (query.title?.trim() && query.year) {
+    searchParams.clear();
+    searchParams.set(MovieSearchParam.Year, query.year);
+    res = await searchMovie(query.language, query.title, searchParams);
+    if (res.data.length > 0) return res;
+  }
+
+  // 3. Fallback to title only
+  return await searchMovie(query.language, query.title);
+}
+
+export function processSearchResponse(res: SearchResponse): {
+  data: Subtitle[];
+  errors: { data: Subtitle | undefined; errors: IValidation.IError[] }[];
 } {
-  const validationResult =
-    typia.validate<Omit<OpenSubSearchResponse, "data">>(res);
+  const validationResult = typia.validate<Omit<SearchResponse, "data">>(res);
 
   if (!validationResult.success)
     throw new Error(
@@ -62,12 +124,12 @@ export function processOpenSubSearchResponse(res: OpenSubSearchResponse): {
     );
   }
 
-  const data: OpenSub[] = [];
-  const errors: { data: OpenSub | undefined; errors: IValidation.IError[] }[] =
+  const data: Subtitle[] = [];
+  const errors: { data: Subtitle | undefined; errors: IValidation.IError[] }[] =
     [];
 
   for (let i = 0; i < res.data.length; i++) {
-    const result = validateOpenSub(res.data[i]);
+    const result = validateSubtitle(res.data[i]);
     result.success
       ? data.push(result.data)
       : errors.push({ data: res.data[i], errors: result.errors });

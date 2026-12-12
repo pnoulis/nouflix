@@ -8,7 +8,9 @@ import {
   type Request,
   type Response,
 } from "../src/api/api.types.ts";
-import type { SearchResult } from "../src/indexers/prowlarr.types.ts";
+import type { SearchResponse as ProwlarrSearchResponse } from "../src/indexers/prowlarr.types.ts";
+import type { SearchResponse as OpenSubsSearchResponse } from "../src/subtitles/opensubs.types.ts";
+import { Language } from "../src/misc.types.ts";
 import movies from "./data/movies.json" with { type: "json" };
 
 const TEST_PORT = process.env.NOUFLIX_API_PORT || "8081";
@@ -92,7 +94,7 @@ describe("api", () => {
   });
 
   test("torrent.search returns results for a valid movie query", async () => {
-    const res = await sendRequest<{ data: SearchResult[] }>({
+    const res = await sendRequest<{ data: ProwlarrSearchResponse }>({
       jsonrpc: "2.0",
       id: 3,
       method: "torrent.search",
@@ -103,5 +105,39 @@ describe("api", () => {
     assert.equal(res.id, 3);
     assert.ok(Array.isArray(res.result.data), "expected data to be an array");
     assert.ok(res.result.data.length > 0, "expected at least one torrent");
+  });
+
+  test("subtitle.search returns InvalidParams error when params are invalid", async () => {
+    const res = await sendRequest({
+      jsonrpc: "2.0",
+      id: 4,
+      method: "subtitle.search",
+      params: { language: Language.en },
+    });
+
+    assert.ok("error" in res, "expected an error response");
+    assert.equal(res.id, 4);
+    assert.equal(res.error.code, ErrCode.InvalidParams);
+    assert.equal(res.error.message, ErrMsg.ERR_INVALID_PARAMS);
+  });
+
+  test("subtitle.search returns results for a valid subtitle query", async () => {
+    const res = await sendRequest<{ data: OpenSubsSearchResponse }>({
+      jsonrpc: "2.0",
+      id: 5,
+      method: "subtitle.search",
+      params: { ...movies[0], language: Language.en },
+    });
+
+    assert.ok("result" in res, "expected a success response");
+    assert.equal(res.id, 5);
+    assert.ok(
+      Array.isArray(res.result.data.data),
+      "expected subtitle data to be an array",
+    );
+    assert.ok(
+      res.result.data.data.length > 0,
+      "expected at least one subtitle",
+    );
   });
 });

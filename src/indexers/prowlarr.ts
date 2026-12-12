@@ -1,12 +1,12 @@
 import { URL } from "node:url";
 import {
-  type SearchResult,
+  type SearchResponse,
   type SearchParams,
   SearchType,
   SearchCategory,
   MovieSearchParam,
 } from "./prowlarr.types.ts";
-import { type MovieQuery } from "../movie.ts";
+import { type MovieQuery } from "../torrents/movie.ts";
 import { capitalize } from "../misc.ts";
 
 const PROWLARR_API_KEY: string = "7657b4a37e2d44a0993a07e38f6b2b3e";
@@ -51,7 +51,7 @@ export function buildSearchUrl<P extends string>(
 export async function searchMovie(
   title?: string | null,
   params?: SearchParams<MovieSearchParam>,
-): Promise<SearchResult[]> {
+): Promise<SearchResponse> {
   const url = buildSearchUrl(
     SearchCategory.Movie,
     SearchType.Movie,
@@ -67,30 +67,34 @@ export async function searchMovie(
     throw new Error("Prowlarr search failed", { cause: res });
   }
 
-  return (await res.json()) as SearchResult[];
+  return (await res.json()) as SearchResponse;
 }
 
 export async function searchMovieAgent(
   query: MovieQuery,
-): Promise<SearchResult[]> {
-  let results: SearchResult[];
+): Promise<SearchResponse> {
+  let res: SearchResponse;
   const searchParams: SearchParams<MovieSearchParam> = new Map();
 
   // 1. Try ImdbId first
-  if (query.imdbid) {
-    searchParams.set(MovieSearchParam.ImdbId, query.imdbid);
-    results = await searchMovie(null, searchParams);
-    if (results.length > 0) return results;
+  if (query.imdbId?.trim()) {
+    searchParams.set(MovieSearchParam.ImdbId, query.imdbId);
+    res = await searchMovie(null, searchParams);
+    if (res.length > 0 || !query.title?.trim()) return res;
   }
 
   // 2. Try title + year
-  if (query.year) {
+  if (query.title?.trim() && query.year) {
     searchParams.clear();
     searchParams.set(MovieSearchParam.Year, query.year);
-    results = await searchMovie(query.title, searchParams);
-    if (results.length > 0) return results;
+    res = await searchMovie(query.title, searchParams);
+    if (res.length > 0) return res;
   }
 
   // 3. Fallback to title only
-  return await searchMovie(query.title);
+  if (query.title?.trim()) {
+    return await searchMovie(query.title);
+  }
+
+  return [];
 }

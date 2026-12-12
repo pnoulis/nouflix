@@ -1,22 +1,41 @@
-export type OpenSub = {
+export const SearchType = {
+  Movie: "movie",
+  Episode: "episode",
+  All: "all",
+} as const;
+
+export type SearchType = (typeof SearchType)[keyof typeof SearchType];
+
+export const MovieSearchParam = {
+  ImdbId: "imdb_id",
+  TmdbId: "tmdb_id",
+  Year: "year",
+} as const;
+
+export type MovieSearchParam =
+  (typeof MovieSearchParam)[keyof typeof MovieSearchParam];
+
+export type SearchParams<P extends string> = Map<P, string | number>;
+
+export type Subtitle = {
   id: string;
   type: string;
-  attributes: OpenSubAttrs;
+  attributes: Attrs;
 };
 
-export type OpenSubUploader = {
+export type Uploader = {
   uploader_id?: number | null;
   name?: string;
   rank?: string;
 };
 
-export type OpenSubFile = {
+export type SubtitleFile = {
   file_id: number;
   cd_number?: number;
   file_name: string;
 };
 
-export type OpenSubFeatureDetails = {
+export type FeatureDetails = {
   feature_id: number;
   feature_type: string;
   year?: number;
@@ -26,7 +45,7 @@ export type OpenSubFeatureDetails = {
   tmdb_id?: number;
 };
 
-export type OpenSubAttrs = {
+export type Attrs = {
   subtitle_id: string;
   language: string;
   download_count: number;
@@ -45,17 +64,17 @@ export type OpenSubAttrs = {
   release?: string;
   comments?: string | null;
   legacy_subtitle_id?: number;
-  uploader?: OpenSubUploader;
-  feature_details: OpenSubFeatureDetails;
+  uploader?: Uploader;
+  feature_details: FeatureDetails;
   url: string;
   related_links?: Record<string, unknown>[];
-  files: OpenSubFile[];
+  files: SubtitleFile[];
 };
 
-export type OpenSubSearchResponse = {
+export type SearchResponse = {
   total_pages: number;
   total_count: number;
   per_page: number;
   page: number;
-  data: OpenSub[];
+  data: Subtitle[];
 };

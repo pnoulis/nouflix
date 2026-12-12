@@ -1,4 +1,4 @@
-import type { ProwlarrSearchResult } from "../indexers/prowlarr.types.ts";
+import type { Torrent } from "../indexers/prowlarr.types.ts";
 import type { FieldRule, RankedItem } from "./rankings.types.ts";
 import { rankItems, toNonNegativeNumber } from "./rankings.ts";
 
@@ -16,14 +16,14 @@ const DEFAULT_PROWLARR_WEIGHTS: ProwlarrWeights = {
   age: 10,
 };
 
-function computeSeederRatio(torrent: ProwlarrSearchResult): number {
+function computeSeederRatio(torrent: Torrent): number {
   const seeders = toNonNegativeNumber(torrent.seeders);
   if (seeders === 0) return 0;
   const leechers = toNonNegativeNumber(torrent.leechers);
   return seeders / (seeders + leechers);
 }
 
-export function rankProwlarr<T extends ProwlarrSearchResult>(
+export function rankProwlarr<T extends Torrent>(
   torrents: readonly T[],
   weights: Partial<ProwlarrWeights> = {},
 ): RankedItem<T>[] {

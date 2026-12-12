@@ -41,7 +41,7 @@ export type IndexerCategory = {
   subCategories: IndexerCategory[] | null;
 };
 
-export type SearchResult = {
+export type Torrent = {
   id: number;
   guid: string | null;
   age: number;
@@ -75,3 +75,5 @@ export type SearchResult = {
   readonly fileName: string | null;
   downloadClientId: number | null;
 };
+
+export type SearchResponse = Torrent[];

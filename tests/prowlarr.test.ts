@@ -9,7 +9,8 @@ import {
   SearchCategory,
   SearchType,
   type SearchParams,
-  type SearchResult,
+  type SearchResponse,
+  type Torrent,
 } from "../src/indexers/prowlarr.types.ts";
 
 describe("buildSearchUrl", () => {
@@ -31,7 +32,10 @@ describe("buildSearchUrl", () => {
   });
 
   test("builds URL with search params only", () => {
-    const params: SearchParams<MovieSearchParam> = new Map([
+    const params: SearchParams<MovieSearchParam> = new Map<
+      MovieSearchParam,
+      string | number
+    >([
       [MovieSearchParam.ImdbId, "tt0133093"],
       [MovieSearchParam.Year, 1999],
     ]);
@@ -78,7 +82,10 @@ describe("buildSearchUrl", () => {
   });
 
   test("ignores empty or whitespace search param values", () => {
-    const params: SearchParams<MovieSearchParam> = new Map([
+    const params: SearchParams<MovieSearchParam> = new Map<
+      MovieSearchParam,
+      string | number
+    >([
       [MovieSearchParam.ImdbId, "   "],
       [MovieSearchParam.Year, 1999],
     ]);
@@ -131,9 +138,9 @@ describe("buildSearchUrl", () => {
 });
 
 describe("searchMovieAgent", () => {
-  const fakeResult = { id: 1, title: "The Matrix" } as SearchResult;
+  const fakeResult = { id: 1, title: "The Matrix" } as Torrent;
 
-  function mockFetchSequence(responses: SearchResult[][]) {
+  function mockFetchSequence(responses: SearchResponse[]) {
     const queries: string[] = [];
     let call = 0;
 
@@ -156,7 +163,7 @@ describe("searchMovieAgent", () => {
     try {
       const results = await searchMovieAgent({
         title: "The Matrix",
-        imdbid: "tt0133093",
+        imdbId: "tt0133093",
         year: 1999,
       });
 
@@ -172,7 +179,7 @@ describe("searchMovieAgent", () => {
     try {
       const results = await searchMovieAgent({
         title: "The Matrix",
-        imdbid: "tt0133093",
+        imdbId: "tt0133093",
         year: 1999,
       });
 
@@ -188,7 +195,7 @@ describe("searchMovieAgent", () => {
     try {
       const results = await searchMovieAgent({
         title: "The Matrix",
-        imdbid: "tt0133093",
+        imdbId: "tt0133093",
         year: 1999,
       });
 

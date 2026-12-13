@@ -22,6 +22,7 @@ NODE_MODULES			= $(SRCDIR_TOP)/node_modules
 NPM								= $(NVM_BIN)/npm
 NPX								= $(NVM_BIN)/npx --loglevel=warn
 NODE							= $(NVM_BIN)/node
+NODE_ENV_FLAGS		= --env-file-if-exists=../.env
 TSC								= $(NODE_MODULES)/.bin/tsc
 TSC_FLAGS					= --project $(SRCDIR_TOP)/tsconfig.json
 TSX								= $(NODE) --experimental-strip-types --experimental-transform-types
@@ -56,13 +57,13 @@ $(BUILDIR)/tests/%.js: $(SRCDIR_TOP)/tests/%.ts $(SRCDIR_TOP)/esbuild.config.mjs
 	$(NODE) $(SRCDIR_TOP)/esbuild.config.mjs $< $@ $(SRCDIR_TOP)/tests/tsconfig.json
 
 start: build
-	$(NODE) $(BUILDIR)/$(SRCDIR)/api/api.js
+	$(NODE) $(NODE_ENV_FLAGS) $(BUILDIR)/$(SRCDIR)/api/api.js
 
 dev:
 	$(NODEMON) --watch $(SRCDIR) -e ts,js --exec "$(MAKE) start"
 
 test: build-tests
-	$(NODE) --test build/tests/*.test.js
+	$(NODE) $(NODE_ENV_FLAGS) --test build/tests/*.test.js
 
 check:
 	$(TSC) --project $(SRCDIR_TOP)/tsconfig.json --noEmit

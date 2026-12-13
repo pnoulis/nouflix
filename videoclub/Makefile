@@ -20,6 +20,7 @@ NVM_BIN						= $(HOME)/.nvm/versions/node/$(NODE_VVERSION)/bin
 NODE_MODULES			= $(SRCDIR_TOP)/node_modules
 NPM								= $(NVM_BIN)/npm
 NODE							= $(NVM_BIN)/node
+NODE_ENV_FLAGS		= --env-file-if-exists=../.env
 TSC								= $(NODE_MODULES)/.bin/tsc
 PRETTIER					= $(NODE_MODULES)/.bin/prettier
 PRETTIER_FLAGS		= --config $(SRCDIR_TOP)/prettier.config.mjs --write
@@ -33,14 +34,14 @@ install:
 	$(NPM) install
 
 build:
-	$(NODE) $(SRCDIR_TOP)/esbuild.config.mjs
+	$(NODE) $(NODE_ENV_FLAGS) $(SRCDIR_TOP)/esbuild.config.mjs
 
 dev:
-	$(NODE) $(SRCDIR_TOP)/esbuild.config.mjs --serve
+	$(NODE) $(NODE_ENV_FLAGS) $(SRCDIR_TOP)/esbuild.config.mjs --serve
 
 test:
 	@if compgen -G "tests/*.test.ts" > /dev/null; then \
-		$(NODE) --test tests/*.test.ts; \
+		$(NODE) $(NODE_ENV_FLAGS) --test tests/*.test.ts; \
 	else \
 		echo "No test files found in tests/"; \
 	fi

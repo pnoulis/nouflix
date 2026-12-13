@@ -8,7 +8,7 @@ services:
     environment:
       - PUID=${PUID:-1000}
       - PGID=${PGID:-1000}
-      - TZ=Europe/Athens
+      - TZ=${TZ:-Europe/Athens}
     volumes:
       - ./var/prowlarr-config:/config
     ports:
@@ -22,7 +22,7 @@ services:
     environment:
       - PUID=${PUID:-1000}
       - PGID=${PGID:-1000}
-      - TZ=Europe/Athens
+      - TZ=${TZ:-Europe/Athens}
       - USER=${TORRENT_CLIENT_USER:-}
       - PASS=${TORRENT_CLIENT_PASS:-}
     volumes:
@@ -44,7 +44,7 @@ services:
     environment:
       - PUID=${PUID:-1000}
       - PGID=${PGID:-1000}
-      - TZ=Europe/Athens
+      - TZ=${TZ:-Europe/Athens}
     volumes:
       - ./services/transmission/test-data:/downloads/complete:ro
       - ./services/transmission/seed-init.sh:/custom-cont-init.d/99-seed-torrents.sh:ro

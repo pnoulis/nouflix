@@ -11,9 +11,13 @@ import type { Language, SubtitleQuery } from "nouflix-common";
 
 // https://opensubtitles.stoplight.io/docs/opensubtitles-api/e3750fd63a100-getting-started
 
-const OPENSUBS_NAME: string = "opensubtitles.com";
-const OPENSUBS_API_URI: string = "https://api.opensubtitles.com";
-const OPENSUBS_API_KEY: string = "Fcs699igKPQR6IDezICEHAKTFYYONTle";
+const OPENSUBS_NAME: string =
+  process.env.OPENSUBS_NAME || "opensubtitles.com";
+const OPENSUBS_API_URI: string =
+  process.env.OPENSUBS_API_URI || "https://api.opensubtitles.com";
+const OPENSUBS_API_KEY: string = process.env.OPENSUBS_API_KEY || "";
+const OPENSUBS_USER_AGENT: string =
+  process.env.OPENSUBS_USER_AGENT || "nouflixdev v0.0.1";
 
 export const validateSubtitle: (input: unknown) => typia.IValidation<Subtitle> =
   typia.createValidate<Subtitle>();
@@ -68,7 +72,7 @@ export async function searchMovie(
     headers: {
       ["api-key"]: OPENSUBS_API_KEY,
       ["content-type"]: "application/json",
-      ["user-agent"]: "nouflixdev v0.0.1",
+      ["user-agent"]: OPENSUBS_USER_AGENT,
       ["redirect"]: "follow",
     },
   });

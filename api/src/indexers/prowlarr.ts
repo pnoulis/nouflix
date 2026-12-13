@@ -8,8 +8,9 @@ import {
 } from "./prowlarr.types.ts";
 import { capitalize, type MovieQuery } from "nouflix-common";
 
-const PROWLARR_API_KEY: string = "7657b4a37e2d44a0993a07e38f6b2b3e";
-const PROWLARR_URI: string = "http://localhost:9696";
+const PROWLARR_API_KEY: string = process.env.PROWLARR_API_KEY || "";
+const PROWLARR_URI: string =
+  process.env.PROWLARR_URI || "http://localhost:9696";
 
 // https://wiki.servarr.com/en/prowlarr/search
 

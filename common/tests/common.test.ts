@@ -4,6 +4,8 @@ import {
   Language,
   buildMovieQuery,
   buildSubtitleQuery,
+  isRedirectStatus,
+  resolveResponseBody,
   validateMovieQuery,
   validateRpcRequest,
   validateSubtitleQuery,
@@ -89,5 +91,38 @@ describe("typia validators", () => {
       id: 1,
     });
     assert.equal(missingMethod.success, false);
+  });
+});
+
+describe("http helpers", () => {
+  test("isRedirectStatus matches standard redirect codes only", () => {
+    assert.equal(isRedirectStatus(301), true);
+    assert.equal(isRedirectStatus(302), true);
+    assert.equal(isRedirectStatus(307), true);
+    assert.equal(isRedirectStatus(304), false);
+    assert.equal(isRedirectStatus(200), false);
+  });
+
+  test("resolveResponseBody parses json, text, and binary responses", async () => {
+    const jsonRes = new Response(JSON.stringify({ ok: true }), {
+      headers: { "content-type": "application/json; charset=utf-8" },
+    });
+    assert.deepEqual(await resolveResponseBody(jsonRes), { ok: true });
+
+    const invalidJsonRes = new Response("not-json", {
+      headers: { "content-type": "application/json" },
+    });
+    assert.equal(await resolveResponseBody(invalidJsonRes), "not-json");
+
+    const textRes = new Response("hello", {
+      headers: { "content-type": "text/plain" },
+    });
+    assert.equal(await resolveResponseBody(textRes), "hello");
+
+    const bytes = new Uint8Array([0x64, 0x38, 0x3a, 0x65]);
+    const binRes = new Response(bytes, {
+      headers: { "content-type": "application/x-bittorrent" },
+    });
+    assert.deepEqual(await resolveResponseBody(binRes), bytes);
   });
 });

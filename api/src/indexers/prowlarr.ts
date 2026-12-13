@@ -6,7 +6,13 @@ import {
   SearchCategory,
   MovieSearchParam,
 } from "./prowlarr.types.ts";
-import { capitalize, type MovieQuery } from "nouflix-common";
+import {
+  capitalize,
+  type MovieQuery,
+  type Torrent,
+  resolveResponseBody,
+  isRedirectStatus,
+} from "nouflix-common";
 
 if (!process.env.SECRET_PROWLARR_API_KEY) {
   throw new Error(
@@ -20,6 +26,7 @@ if (!process.env.PROWLARR_HTTP_URI) {
 const PROWLARR_HTTP_URI: string = process.env.PROWLARR_HTTP_URI;
 
 // https://wiki.servarr.com/en/prowlarr/search
+// https://prowlarr.com/docs/api/
 
 export function buildSearchUrl<P extends string>(
   category: SearchCategory,
@@ -104,4 +111,70 @@ export async function searchMovieAgent(
   }
 
   return [];
+}
+
+export async function resolveTorrent(
+  torrentEntry: Torrent,
+): Promise<string | Uint8Array> {
+  let torrent: string | Uint8Array = "";
+
+  if (torrentEntry.downloadUrl) {
+    // 1. Try to resolve into a torrent file or magnet
+    torrent = await followTorrent(
+      new URL(PROWLARR_HTTP_URI),
+      new URL(torrentEntry.downloadUrl),
+    );
+  } else if (torrentEntry.magnetUrl) {
+    // 2. Fallback to magnet url
+    torrent = torrentEntry.magnetUrl;
+  }
+
+  return torrent;
+}
+
+async function followTorrent(
+  prowlarr: URL,
+  magnet: URL,
+  tries = 5,
+): Promise<Uint8Array | string> {
+  if (tries <= 0) {
+    throw new Error("Too many redirects while resolving magnet");
+  }
+
+  const headers = new Headers();
+  if (prowlarr.origin === magnet.origin) {
+    headers.set("x-api-key", SECRET_PROWLARR_API_KEY);
+  }
+
+  const res = await fetch(magnet, { redirect: "manual", headers });
+  const status = res.status;
+
+  if (isRedirectStatus(status)) {
+    // Redirected
+    const location = res.headers.get("location");
+
+    // free the underlying resource (otherwise it lingers until garbage collected)
+    await res.body?.cancel();
+
+    if (!location) {
+      throw new Error("Missing location header in redirect");
+    }
+
+    // resolved to a magnet URL
+    if (location.startsWith("magnet:")) return location;
+
+    return followTorrent(prowlarr, new URL(location, magnet), tries - 1);
+  }
+
+  const body = await resolveResponseBody(res);
+
+  if (!res.ok) {
+    throw new Error(`HTTP ${status}`, {
+      cause: { status, body },
+    });
+  }
+
+  if (body instanceof Uint8Array) return body;
+
+  throw new Error("Torrent is not binary encoded", { cause: body });
 }

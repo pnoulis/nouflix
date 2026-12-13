@@ -12,6 +12,9 @@ import {
 import type {
   AddTorrentRequest,
   AddTorrentResponse,
+  GetTorrentRequest,
+  GetTorrentResponseSuccess,
+  TransmissionTorrent,
 } from "./transmission.types.ts";
 
 assert(
@@ -93,4 +96,15 @@ export async function addTorrent(
   const res = await sendRequest("torrent_add", payload);
 
   return res.result as AddTorrentResponse;
+}
+
+export async function getTorrentsState(): Promise<GetTorrentResponseSuccess> {
+  const payload: GetTorrentRequest = {
+    ids: "recently_active",
+    fields: ["id", "status", "percent_done", "rate_download", "eta"],
+  };
+
+  const res = await sendRequest("torrent_get", payload);
+
+  return res.result as GetTorrentResponseSuccess;
 }

@@ -7,6 +7,10 @@ import {
 } from "./api.types.ts";
 import { searchTorrent } from "./routes/searchTorrent.ts";
 import { searchSubtitle } from "./routes/searchSubtitle.ts";
+import {
+  subscribeTorrentProgress,
+  unsubscribeTorrentProgress,
+} from "./routes/subscribeTorrentProgress.ts";
 
 export async function router(ctx: Context, next: Next) {
   let result: unknown;
@@ -20,6 +24,12 @@ export async function router(ctx: Context, next: Next) {
       break;
     case "subtitle.search":
       result = await searchSubtitle(ctx);
+      break;
+    case "torrent.subscribe":
+      result = await subscribeTorrentProgress(ctx);
+      break;
+    case "torrent.unsubscribe":
+      result = await unsubscribeTorrentProgress(ctx);
       break;
     default:
       throw new ApiError(ErrCode.MethodNotFound, ErrMsg.ERR_NOT_FOUND, {

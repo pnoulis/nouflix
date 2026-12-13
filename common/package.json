@@ -1,0 +1,47 @@
+{
+  "name": "nouflix-common",
+  "description": "Shared types, query builders, and Typia validators for Nouflix",
+  "version": "0.0.1",
+  "type": "module",
+  "private": true,
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./build/src/index.d.ts",
+      "import": "./build/src/index.js"
+    },
+    "./*": {
+      "types": "./build/src/*.d.ts",
+      "import": "./build/src/*.js"
+    }
+  },
+  "scripts": {
+    "build": "make build",
+    "dev": "make dev",
+    "check": "make check",
+    "test": "make test",
+    "clean": "make clean",
+    "lint": "make lint",
+    "lint:all": "make lint-all",
+    "format": "make format",
+    "format:all": "make format-all",
+    "prepare": "ts-patch install"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^26.6.12",
+    "@typia/unplugin": "^12.1.1",
+    "esbuild": "^0.28.2",
+    "eslint": "^10.16.0",
+    "eslint-config-prettier": "^10.2.0",
+    "globals": "^17.15.0",
+    "nodemon": "^3.1.11",
+    "prettier": "^3.10.2",
+    "ts-patch": "^4.0.1",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.75.0"
+  },
+  "dependencies": {
+    "typia": "^12.2.1"
+  }
+}

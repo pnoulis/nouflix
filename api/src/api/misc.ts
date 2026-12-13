@@ -1,19 +1,17 @@
 import type { RawData } from "ws";
-import typia, { type IValidation } from "typia";
+import type { IValidation } from "typia";
+import { validateRpcRequest } from "nouflix-common";
 import { ApiError, ErrCode, ErrMsg, type Request } from "./api.types.ts";
 
-const validateRequest: (input: Request) => IValidation<Request> =
-  typia.createValidate<Request>();
-
 export function parseRaw(raw: RawData) {
-  let req: Request;
+  let req: unknown;
   try {
     req = JSON.parse(raw.toString());
-  } catch (err) {
+  } catch {
     throw new ApiError(ErrCode.ParseError, ErrMsg.ERR_PARSING);
   }
 
-  const result: IValidation<Request> = validateRequest(req);
+  const result: IValidation<Request> = validateRpcRequest(req);
   if (!result.success) {
     throw new ApiError(
       ErrCode.InvalidRequest,

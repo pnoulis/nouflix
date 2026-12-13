@@ -16,6 +16,7 @@
     "format:all": "make format-all"
   },
   "dependencies": {
+    "nouflix-common": "file:../common",
     "react": "^19.1.0",
     "react-dom": "^19.1.0"
   },

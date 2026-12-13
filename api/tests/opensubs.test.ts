@@ -16,7 +16,7 @@ import {
   type SearchParams,
 } from "../src/subtitles/opensubs.types.ts";
 import { rankOpenSubs } from "../src/rankings/opensubs.ts";
-import { Language } from "../src/misc.types.ts";
+import { Language } from "nouflix-common";
 
 const TEST_MOVIE = MOVIES[0]!;
 

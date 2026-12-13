@@ -9,7 +9,7 @@ import {
   type SubtitleSearchResult,
   type Torrent,
   type TorrentSearchResult,
-} from "../api.types.ts";
+} from "nouflix-common";
 import { RpcError, type NouflixRpcClient } from "../rpc.ts";
 import {
   getMovieDetails,

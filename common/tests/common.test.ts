@@ -1,0 +1,93 @@
+import { describe, test } from "node:test";
+import assert from "node:assert/strict";
+import {
+  Language,
+  buildMovieQuery,
+  buildSubtitleQuery,
+  validateMovieQuery,
+  validateRpcRequest,
+  validateSubtitleQuery,
+} from "../build/src/index.js";
+
+describe("query builders", () => {
+  test("buildMovieQuery trims strings and omits null, empty, and NaN fields", () => {
+    assert.deepEqual(
+      buildMovieQuery({ title: "  Dune  ", imdbId: "   ", year: Number.NaN }),
+      { title: "Dune" },
+    );
+    assert.deepEqual(
+      buildMovieQuery({
+        title: "The Matrix",
+        imdbId: "tt0133093",
+        year: 1999.8,
+      }),
+      { title: "The Matrix", imdbId: "tt0133093", year: 1999 },
+    );
+  });
+
+  test("buildSubtitleQuery includes required language", () => {
+    assert.deepEqual(
+      buildSubtitleQuery({ imdbId: "tt0120737", language: Language.el }),
+      { imdbId: "tt0120737", language: "el" },
+    );
+  });
+});
+
+describe("typia validators", () => {
+  test("validateMovieQuery accepts valid movie queries and rejects invalid ones", () => {
+    const ok = validateMovieQuery({
+      title: "The Matrix",
+      imdbId: "tt0133093",
+      year: 1999,
+    });
+    assert.equal(ok.success, true);
+
+    const badYear = validateMovieQuery({ year: "1999" });
+    assert.equal(badYear.success, false);
+
+    const badRoot = validateMovieQuery(null);
+    assert.equal(badRoot.success, false);
+  });
+
+  test("validateSubtitleQuery requires valid language", () => {
+    const ok = validateSubtitleQuery({
+      title: "Dune",
+      language: Language.en,
+    });
+    assert.equal(ok.success, true);
+
+    const missingLang = validateSubtitleQuery({ title: "Dune" });
+    assert.equal(missingLang.success, false);
+
+    const badLang = validateSubtitleQuery({ title: "Dune", language: "fr" });
+    assert.equal(badLang.success, false);
+  });
+
+  test("validateRpcRequest validates JSON-RPC 2.0 envelopes", () => {
+    const ok = validateRpcRequest({
+      jsonrpc: "2.0",
+      id: 1,
+      method: "ping",
+    });
+    assert.equal(ok.success, true);
+
+    const okNotification = validateRpcRequest({
+      jsonrpc: "2.0",
+      method: "ping",
+    });
+    assert.equal(okNotification.success, true);
+
+    const badVersion = validateRpcRequest({
+      jsonrpc: "1.0",
+      id: 1,
+      method: "ping",
+    });
+    assert.equal(badVersion.success, false);
+
+    const missingMethod = validateRpcRequest({
+      jsonrpc: "2.0",
+      id: 1,
+    });
+    assert.equal(missingMethod.success, false);
+  });
+});

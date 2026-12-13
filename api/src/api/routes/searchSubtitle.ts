@@ -1,8 +1,5 @@
 import { type Context, ApiError, ErrCode, ErrMsg } from "../api.types.ts";
-import {
-  validateSubtitleQuery,
-  type SubtitleQuery,
-} from "../../subtitles/subtitle.ts";
+import { type SubtitleQuery, validateSubtitleQuery } from "nouflix-common";
 import { searchMovieAgent } from "../../subtitles/opensubs.ts";
 
 export async function searchSubtitle(ctx: Context) {

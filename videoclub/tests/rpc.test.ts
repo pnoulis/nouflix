@@ -5,7 +5,7 @@ import {
   Language,
   buildMovieQuery,
   buildSubtitleQuery,
-} from "../src/api.types.ts";
+} from "nouflix-common";
 import {
   NouflixRpcClient,
   RpcError,

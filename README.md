@@ -52,6 +52,7 @@ guest: http://torrent-indexer:9696/
 
 ## Project Structure
 
+- `common/` — Shared wire-contract types, query builders, and Typia validators (`nouflix-common`)
 - `api/` — Nouflix JSON-RPC WebSocket API & media manager (`nouflix-api`)
 - `videoclub/` — Nouflix movie discovery & request storefront (`nouflix-videoclub`)
 - `services/` — Dockerized supporting services (`prowlarr`, `transmission`, `torrent-tracker`)
@@ -59,7 +60,7 @@ guest: http://torrent-indexer:9696/
 
 ## Development
 
-Install dependencies and build both subprojects from the repository root:
+Install dependencies and build all subprojects from the repository root:
 
 ```bash
 make install

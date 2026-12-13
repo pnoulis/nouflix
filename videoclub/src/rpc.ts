@@ -1,4 +1,8 @@
-import type { RpcErrorResponse, RpcRequest, RpcResponse } from "./api.types.ts";
+import type {
+  RpcErrorResponse,
+  RpcRequest,
+  RpcResponse,
+} from "nouflix-common";
 
 export type ConnectionStatus = "connecting" | "connected" | "offline";
 
@@ -145,7 +149,7 @@ export class NouflixRpcClient {
       throw new RpcError(`Cannot reach Nouflix API at ${this.url}`);
     }
     const id = this.nextId++;
-    const req: RpcRequest<P> =
+    const req: RpcRequest<string, P> =
       params !== undefined
         ? { jsonrpc: "2.0", id, method, params }
         : { jsonrpc: "2.0", id, method };

@@ -1,30 +1,22 @@
 import type { WebSocket } from "ws";
+import {
+  ErrCode,
+  ErrMsg,
+  type MsgId,
+  type RouteMethod,
+  type RpcRequest as Request,
+  type RpcResponse as Response,
+  type RpcErrorResponse as ErrorResponse,
+} from "nouflix-common";
 
-export type MsgId = string | number | undefined;
-
-export type RouteMethod = string;
-
-export type Request<M extends RouteMethod = RouteMethod, P = unknown> = {
-  jsonrpc: "2.0";
-  id: MsgId;
-  method: M;
-  params?: P;
-};
-
-export type Response<R = unknown> = {
-  jsonrpc: "2.0";
-  id: MsgId;
-  result: R;
-};
-
-export type ErrorResponse = {
-  jsonrpc: "2.0";
-  id: MsgId;
-  error: {
-    code: ErrCode;
-    message: string;
-    data?: unknown;
-  };
+export {
+  ErrCode,
+  ErrMsg,
+  type MsgId,
+  type RouteMethod,
+  type Request,
+  type Response,
+  type ErrorResponse,
 };
 
 export type Context<P = unknown> = {
@@ -51,23 +43,8 @@ export type Route = {
   handler: Handler<unknown, unknown>;
 };
 
-export enum ErrCode {
-  ParseError = -32700,
-  InvalidRequest = -32600,
-  MethodNotFound = -32601,
-  InvalidParams = -32602,
-  InternalError = -32603,
-}
-
-export enum ErrMsg {
-  ERR_PARSING = "ERR_PARSING",
-  ERR_INVALID_REQUEST = "ERR_INVALID_REQUEST",
-  ERR_NOT_FOUND = "ERR_NOT_FOUND",
-  ERR_INVALID_PARAMS = "ERR_INVALID_PARAMS",
-}
-
 export class ApiError extends Error {
-  readonly code: number;
+  readonly code: ErrCode;
   readonly data: unknown;
 
   constructor(code: ErrCode, message: ErrMsg, data?: unknown) {

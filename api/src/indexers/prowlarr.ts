@@ -6,8 +6,7 @@ import {
   SearchCategory,
   MovieSearchParam,
 } from "./prowlarr.types.ts";
-import { type MovieQuery } from "../torrents/movie.ts";
-import { capitalize } from "../misc.ts";
+import { capitalize, type MovieQuery } from "nouflix-common";
 
 const PROWLARR_API_KEY: string = "7657b4a37e2d44a0993a07e38f6b2b3e";
 const PROWLARR_URI: string = "http://localhost:9696";

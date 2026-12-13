@@ -7,8 +7,7 @@ import {
   SearchType,
   MovieSearchParam,
 } from "./opensubs.types.ts";
-import type { Language } from "../misc.types.ts";
-import type { SubtitleQuery } from "./subtitle.ts";
+import type { Language, SubtitleQuery } from "nouflix-common";
 
 // https://opensubtitles.stoplight.io/docs/opensubtitles-api/e3750fd63a100-getting-started
 

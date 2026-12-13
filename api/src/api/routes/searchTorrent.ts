@@ -1,8 +1,5 @@
 import { type Context, ApiError, ErrCode, ErrMsg } from "../api.types.ts";
-import {
-  type MovieQuery,
-  validateMovieQuery,
-} from "../../torrents/movie.ts";
+import { type MovieQuery, validateMovieQuery } from "nouflix-common";
 import { searchMovieAgent } from "../../indexers/prowlarr.ts";
 
 export async function searchTorrent(ctx: Context) {

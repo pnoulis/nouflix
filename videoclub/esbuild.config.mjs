@@ -29,6 +29,7 @@ const buildOptions = {
   sourcemap: isServe,
   minify: !isServe,
   tsconfig: "tsconfig.json",
+  logOverride: { "ignored-bare-import": "silent" },
   define: {
     __TMDB_API_KEY__: JSON.stringify(
       process.env.TMDB_API_KEY || "FAKE_TMDB_API_KEY",

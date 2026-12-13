@@ -4,9 +4,15 @@ import assert from "node:assert/strict";
 import {
   validateRpcResponse,
   resolveResponseBody,
-  type RpcRequest,
+  isString,
   type RpcResponseSuccess,
+  type RouteMethod,
 } from "nouflix-common";
+
+import type {
+  AddTorrentRequest,
+  AddTorrentResponse,
+} from "./transmission.types.ts";
 
 assert(
   process.env.TRANSMISSION_HTTP_URI,
@@ -15,9 +21,11 @@ assert(
 const TRANSMISSION_HTTP_URI: string = process.env.TRANSMISSION_HTTP_URI;
 
 let TRANSMISSION_SESSION_ID = "";
+let rpcId = 0;
 
 export async function sendRequest(
-  payload: RpcRequest,
+  method: RouteMethod,
+  payload: Record<string, unknown>,
   tries = 2,
 ): Promise<RpcResponseSuccess> {
   if (tries <= 0) {
@@ -26,9 +34,16 @@ export async function sendRequest(
 
   const url = new URL(TRANSMISSION_HTTP_URI);
 
+  const request = {
+    jsonrpc: "2.0",
+    id: ++rpcId,
+    method,
+    params: payload,
+  };
+
   const res = await fetch(url, {
     method: "POST",
-    body: JSON.stringify(payload),
+    body: JSON.stringify(request),
     headers: {
       "content-type": "application/json",
       "x-transmission-session-id": TRANSMISSION_SESSION_ID,
@@ -37,11 +52,12 @@ export async function sendRequest(
 
   if (res.status === 409) {
     await res.body?.cancel();
-    TRANSMISSION_SESSION_ID = res.headers.get("x-transmission-session-id")!;
+    TRANSMISSION_SESSION_ID =
+      res.headers.get("x-transmission-session-id") || "";
     if (!TRANSMISSION_SESSION_ID) {
       throw new Error("409 response missing x-transmission-session-id header");
     }
-    return sendRequest(payload, tries - 1);
+    return sendRequest(method, payload, tries - 1);
   }
 
   const body = await resolveResponseBody(res);
@@ -55,8 +71,26 @@ export async function sendRequest(
   }
 
   if ("error" in result.data) {
-    throw new Error("Transmission API error", { cause: result.data });
+    throw new Error("Transmission API error", { cause: result.data.error });
   }
 
   return result.data;
+}
+
+export async function addTorrent(
+  torrent: string | Uint8Array,
+): Promise<AddTorrentResponse> {
+  const payload: AddTorrentRequest = {};
+
+  if (torrent instanceof Uint8Array) {
+    payload.metainfo = torrent.toBase64();
+  } else if (isString(torrent)) {
+    payload.filename = torrent;
+  } else {
+    throw new Error("Torrent must be either a magnet link or a torrent file");
+  }
+
+  const res = await sendRequest("torrent_add", payload);
+
+  return res.result as AddTorrentResponse;
 }

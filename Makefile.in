@@ -10,6 +10,11 @@ SHELL                 = __BASH__
 export SRCDIR_TOP_ABS = __SRCDIR_TOP_ABS__
 export SRCDIR_TOP     = __SRCDIR_TOP__
 
+# Staging paths
+DESTDIR              ?=
+API_ROOTFS            = $(SRCDIR_TOP_ABS)/services/api/rootfs
+VIDEOCLUB_ROOTFS      = $(SRCDIR_TOP_ABS)/services/videoclub/rootfs
+
 # Utilities
 NODE_VERSION          = __NODE_VERSION__
 NODE_VVERSION         = v$(NODE_VERSION)
@@ -25,7 +30,8 @@ export MODE           = __MODE__
 export NODE_ENV       = __NODE_ENV__
 
 .PHONY: all \
-	install install-common install-api install-videoclub \
+	install-deps install-deps-common install-deps-api install-deps-videoclub \
+	install install-api install-videoclub \
 	build build-common build-api build-videoclub \
 	check check-common check-api check-videoclub \
 	test test-common test-api test-videoclub \
@@ -40,14 +46,20 @@ export NODE_ENV       = __NODE_ENV__
 
 all: build
 
-install:
+install-deps:
 	NODE_ENV=development $(PNPM) install
-install-common:
-	$(MAKE) -C common install
-install-api:
-	$(MAKE) -C api install
-install-videoclub:
-	$(MAKE) -C videoclub install
+install-deps-common:
+	$(MAKE) -C common install-deps
+install-deps-api:
+	$(MAKE) -C api install-deps
+install-deps-videoclub:
+	$(MAKE) -C videoclub install-deps
+
+install: install-api install-videoclub
+install-api: build-common
+	$(MAKE) -C api install DESTDIR="$(if $(DESTDIR),$(DESTDIR),$(API_ROOTFS))"
+install-videoclub: build-common
+	$(MAKE) -C videoclub install DESTDIR="$(if $(DESTDIR),$(DESTDIR),$(VIDEOCLUB_ROOTFS))"
 
 build: build-common build-api build-videoclub
 build-common:
@@ -106,6 +118,7 @@ format-all-videoclub:
 	$(MAKE) -C videoclub format-all
 
 clean: clean-common clean-api clean-videoclub
+	rm -fr $(API_ROOTFS) $(VIDEOCLUB_ROOTFS)
 clean-common:
 	$(MAKE) -C common clean
 clean-api:
@@ -143,8 +156,8 @@ dev: build-common
 	trap 'kill -- -$$pid_common -$$pid_api -$$pid_videoclub 2>/dev/null || kill $$pid_common $$pid_api $$pid_videoclub 2>/dev/null || true; wait' INT TERM; \
 	wait $$pid_common $$pid_api $$pid_videoclub
 
-up:
-	$(DOCKER) compose up -d
+up: m4_ifelse(__MODE__, `production', `install', `')
+	$(DOCKER) compose up -d m4_ifelse(__MODE__, `production', `--build', `')
 
 down:
 	$(DOCKER) compose down

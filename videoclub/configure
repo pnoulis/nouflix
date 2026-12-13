@@ -76,6 +76,9 @@ resolve_toolchain() {
     require_command "m4" "$M4_VERSION"
     m4_bin="$CHECK_CMD_PATH"
 
+    require_command "install"
+    install_bin="$CHECK_CMD_PATH"
+
     local nvm_dir="${NVM_DIR:-$HOME/.nvm}"
     nvm_bin="${nvm_dir}/versions/node/${NODE_VVERSION}/bin"
     if [[ -x "${nvm_bin}/node" ]]; then
@@ -128,6 +131,7 @@ install_dependencies() {
 build_m4_defs() {
     m4_defs=(
         -D__BASH__="$bash_bin"
+        -D__INSTALL__="$install_bin"
         -D__SRCDIR_TOP_ABS__="$srcdir_top_abs"
         -D__SRCDIR_TOP__="$srcdir_top"
         -D__BUILDIR_ABS__="$buildir_abs"

@@ -5,6 +5,9 @@
   "type": "module",
   "private": true,
   "sideEffects": false,
+  "files": [
+    "build/src"
+  ],
   "exports": {
     ".": {
       "types": "./build/src/index.d.ts",

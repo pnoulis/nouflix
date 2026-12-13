@@ -159,14 +159,37 @@ resolve_config() {
     require_env "TRANSMISSION_PEER_PORT"
     validate_port "TRANSMISSION_PEER_PORT" "$TRANSMISSION_PEER_PORT"
 
-    if [[ -n "${NOUFLIX_API_WS_URI:-}" ]]; then
+    if [[ "$mode" == "production" ]]; then
         resolve_service_uri "NOUFLIX_API_WS"
-    fi
-    if [[ -n "${VIDEOCLUB_HTTP_URI:-}" ]]; then
-        resolve_service_uri "VIDEOCLUB_HTTP"
-    fi
+        require_env "NOUFLIX_API_WS_PORT"
 
-    if [[ "$mode" == "development" ]]; then
+        resolve_service_uri "VIDEOCLUB_HTTP"
+        require_env "VIDEOCLUB_HTTP_PORT"
+
+        resolve_service_uri "OPENSUBS_HTTP"
+        opensubs_name="${OPENSUBS_NAME:-opensubtitles.com}"
+        opensubs_user_agent="${OPENSUBS_USER_AGENT:-nouflixdev v0.0.1}"
+        require_secret "SECRET_OPENSUBS_API_KEY"
+        require_secret "SECRET_PROWLARR_API_KEY"
+
+        local tx_auth=""
+        if [[ -n "${TRANSMISSION_HTTP_USERNAME:-}" || -n "${TRANSMISSION_HTTP_PASSWORD:-}" ]]; then
+            tx_auth="${TRANSMISSION_HTTP_USERNAME}"
+            if [[ -n "${TRANSMISSION_HTTP_PASSWORD:-}" ]]; then
+                tx_auth+=":${TRANSMISSION_HTTP_PASSWORD}"
+            fi
+            tx_auth+="@"
+        fi
+        api_prowlarr_http_uri="http://prowlarr:9696${PROWLARR_HTTP_PATH}"
+        api_transmission_http_uri="http://${tx_auth}torrent-client-leecher:9091${TRANSMISSION_HTTP_PATH:-/transmission/rpc}"
+    else
+        if [[ -n "${NOUFLIX_API_WS_URI:-}" ]]; then
+            resolve_service_uri "NOUFLIX_API_WS"
+        fi
+        if [[ -n "${VIDEOCLUB_HTTP_URI:-}" ]]; then
+            resolve_service_uri "VIDEOCLUB_HTTP"
+        fi
+
         nouflix_api_test_port="${NOUFLIX_API_TEST_PORT:-8081}"
         validate_port "NOUFLIX_API_TEST_PORT" "$nouflix_api_test_port"
 
@@ -190,14 +213,18 @@ check_configured_ports() {
         "${TRANSMISSION_PEER_PORT}/both:TRANSMISSION_PEER_PORT"
     )
 
-    if [[ -n "${NOUFLIX_API_WS_PORT:-}" ]] && is_local_host "${NOUFLIX_API_WS_HOST:-}"; then
-        port_specs+=("${NOUFLIX_API_WS_PORT}/tcp:NOUFLIX_API_WS_PORT")
-    fi
-    if [[ -n "${VIDEOCLUB_HTTP_PORT:-}" ]] && is_local_host "${VIDEOCLUB_HTTP_HOST:-}"; then
-        port_specs+=("${VIDEOCLUB_HTTP_PORT}/tcp:VIDEOCLUB_HTTP_PORT")
-    fi
-
-    if [[ "$mode" == "development" ]]; then
+    if [[ "$mode" == "production" ]]; then
+        port_specs+=(
+            "${NOUFLIX_API_WS_PORT}/tcp:NOUFLIX_API_WS_PORT"
+            "${VIDEOCLUB_HTTP_PORT}/tcp:VIDEOCLUB_HTTP_PORT"
+        )
+    else
+        if [[ -n "${NOUFLIX_API_WS_PORT:-}" ]] && is_local_host "${NOUFLIX_API_WS_HOST:-}"; then
+            port_specs+=("${NOUFLIX_API_WS_PORT}/tcp:NOUFLIX_API_WS_PORT")
+        fi
+        if [[ -n "${VIDEOCLUB_HTTP_PORT:-}" ]] && is_local_host "${VIDEOCLUB_HTTP_HOST:-}"; then
+            port_specs+=("${VIDEOCLUB_HTTP_PORT}/tcp:VIDEOCLUB_HTTP_PORT")
+        fi
         port_specs+=(
             "${nouflix_api_test_port}/tcp:NOUFLIX_API_TEST_PORT"
             "${TRANSMISSION_SEEDER_HTTP_PORT}/tcp:TRANSMISSION_SEEDER_HTTP_PORT"
@@ -241,7 +268,19 @@ build_m4_defs() {
     )
     append_service_uri_m4_defs "PROWLARR_HTTP" m4_defs
     append_service_uri_m4_defs "TRANSMISSION_HTTP" m4_defs
-    if [[ "$mode" == "development" ]]; then
+    if [[ "$mode" == "production" ]]; then
+        m4_defs+=(
+            -D__OPENSUBS_NAME__="$opensubs_name"
+            -D__OPENSUBS_USER_AGENT__="$opensubs_user_agent"
+            -D__SECRET_OPENSUBS_API_KEY__="$SECRET_OPENSUBS_API_KEY"
+            -D__SECRET_PROWLARR_API_KEY__="$SECRET_PROWLARR_API_KEY"
+            -D__API_PROWLARR_HTTP_URI__="$api_prowlarr_http_uri"
+            -D__API_TRANSMISSION_HTTP_URI__="$api_transmission_http_uri"
+        )
+        append_service_uri_m4_defs "NOUFLIX_API_WS" m4_defs
+        append_service_uri_m4_defs "VIDEOCLUB_HTTP" m4_defs
+        append_service_uri_m4_defs "OPENSUBS_HTTP" m4_defs
+    else
         append_service_uri_m4_defs "TRANSMISSION_SEEDER_HTTP" m4_defs
         append_service_uri_m4_defs "TORRENT_TRACKER_HTTP" m4_defs
     fi
@@ -253,16 +292,21 @@ render_files() {
     render_template "${srcdir_top_abs}/services/prowlarr/Dockerfile.in" "${srcdir_top_abs}/services/prowlarr/Dockerfile" "${m4_defs[@]}"
     render_template "${srcdir_top_abs}/services/transmission/Dockerfile.in" "${srcdir_top_abs}/services/transmission/Dockerfile" "${m4_defs[@]}"
 
-    if [[ "$mode" == "development" ]]; then
-        render_template "${srcdir_top_abs}/services/torrent-tracker/Dockerfile.in" "${srcdir_top_abs}/services/torrent-tracker/Dockerfile" "${m4_defs[@]}"
-    else
+    if [[ "$mode" == "production" ]]; then
+        render_template "${srcdir_top_abs}/services/api/Dockerfile.in" "${srcdir_top_abs}/services/api/Dockerfile" "${m4_defs[@]}"
+        render_template "${srcdir_top_abs}/services/videoclub/Dockerfile.in" "${srcdir_top_abs}/services/videoclub/Dockerfile" "${m4_defs[@]}"
         rm -f "${srcdir_top_abs}/services/torrent-tracker/Dockerfile"
+    else
+        render_template "${srcdir_top_abs}/services/torrent-tracker/Dockerfile.in" "${srcdir_top_abs}/services/torrent-tracker/Dockerfile" "${m4_defs[@]}"
+        rm -f "${srcdir_top_abs}/services/api/Dockerfile" "${srcdir_top_abs}/services/videoclub/Dockerfile"
     fi
 }
 
 print_summary() {
     local docker_summary="prowlarr=:${PROWLARR_HTTP_PORT}, transmission=:${TRANSMISSION_HTTP_PORT}/peer:${TRANSMISSION_PEER_PORT}"
-    if [[ "$mode" == "development" ]]; then
+    if [[ "$mode" == "production" ]]; then
+        docker_summary+=", api=:${NOUFLIX_API_WS_PORT}, videoclub=:${VIDEOCLUB_HTTP_PORT}"
+    else
         docker_summary+=", seeder=:${TRANSMISSION_SEEDER_HTTP_PORT}, tracker=$(redact_uri "$TORRENT_TRACKER_HTTP_URI")"
     fi
     info "Generated root Makefile, compose.yaml, and service Dockerfiles (node=${NODE_VVERSION}, mode=${mode}, node_env=${node_env}, uid=${PUID}, gid=${PGID}, subprojects=${SUBPROJECTS[*]}, ${docker_summary})"

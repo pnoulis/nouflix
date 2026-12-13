@@ -1,0 +1,16 @@
+FROM node:__NODE_VERSION__-slim
+
+ENV NODE_ENV=__NODE_ENV__ \
+    MODE=__MODE__ \
+    NOUFLIX_API_WS_HOST=0.0.0.0 \
+    NOUFLIX_API_WS_PORT=8080
+
+COPY rootfs/ /
+
+WORKDIR /opt/nouflix-api
+
+USER node
+
+EXPOSE 8080
+
+CMD ["node", "/opt/nouflix-api/build/src/api/api.js"]

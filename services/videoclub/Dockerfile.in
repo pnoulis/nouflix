@@ -1,0 +1,5 @@
+FROM nginxinc/nginx-unprivileged:alpine
+
+COPY rootfs/ /
+
+EXPOSE 8080

@@ -17,6 +17,10 @@ export BUILDIR        = __BUILDIR__
 export SRCDIR_ABS     = $(SRCDIR_TOP_ABS)/src
 export SRCDIR         = $(SRCDIR_TOP)/src
 
+# Install paths
+DESTDIR              ?=
+PREFIX               ?= /usr/share/nginx/html
+
 # Utilities
 export ECMA_VERSION   = esnext
 NODE_VERSION          = __NODE_VERSION__
@@ -25,6 +29,7 @@ NVM_BIN               = __NVM_BIN__
 NODE_MODULES          = $(SRCDIR_TOP)/node_modules
 PNPM                  = __PNPM__
 NODE                  = __NODE__
+INSTALL               = __INSTALL__
 TSC                   = $(NODE_MODULES)/.bin/tsc
 PRETTIER              = $(NODE_MODULES)/.bin/prettier
 PRETTIER_FLAGS        = --config $(SRCDIR_TOP)/prettier.config.mjs --write
@@ -39,11 +44,17 @@ export VIDEOCLUB_HTTP_PORT = __VIDEOCLUB_HTTP_PORT__
 export NOUFLIX_API_WS_URI  = __NOUFLIX_API_WS_URI__
 export SECRET_TMDB_API_KEY = __SECRET_TMDB_API_KEY__
 
-.PHONY: all install build dev check test format format-all lint lint-all clean distclean
+.PHONY: all install-deps install build dev check test format format-all lint lint-all clean distclean
 all: build
 
-install:
+install-deps:
 	NODE_ENV=development $(PNPM) install
+
+install: build
+	@test -n "$(PREFIX)" && test "$(PREFIX)" != "/"
+	rm -rf "$(DESTDIR)$(PREFIX)"
+	$(INSTALL) -d -m 0755 "$(DESTDIR)$(PREFIX)"
+	$(INSTALL) -m 0644 $(BUILDIR)/index.html $(BUILDIR)/app.js $(BUILDIR)/app.css "$(DESTDIR)$(PREFIX)/"
 
 build:
 	$(NODE) $(SRCDIR_TOP)/esbuild.config.mjs

@@ -13,6 +13,10 @@ services:
       - ./var/prowlarr-config:/config
     ports:
       - __PROWLARR_HTTP_PORT__:9696
+    networks:
+      default:
+        aliases:
+          - prowlarr
     restart: unless-stopped
 
   torrent-client-leecher:
@@ -60,4 +64,41 @@ m4_ifelse(__MODE__, `development', `
     ports:
       - __TORRENT_TRACKER_HTTP_PORT__:__TORRENT_TRACKER_HTTP_PORT__
     restart: "no"
+')m4_dnl
+m4_ifelse(__MODE__, `production', `
+  api:
+    build: ./services/api
+    image: nouflix/api
+    container_name: nouflix-api
+    environment:
+      - MODE=__MODE__
+      - NODE_ENV=__NODE_ENV__
+      - TZ=__TZ__
+      - NOUFLIX_API_WS_HOST=0.0.0.0
+      - NOUFLIX_API_WS_PORT=8080
+      - OPENSUBS_NAME=__OPENSUBS_NAME__
+      - OPENSUBS_HTTP_URI=__OPENSUBS_HTTP_URI__
+      - SECRET_OPENSUBS_API_KEY=__SECRET_OPENSUBS_API_KEY__
+      - OPENSUBS_USER_AGENT=__OPENSUBS_USER_AGENT__
+      - PROWLARR_HTTP_URI=__API_PROWLARR_HTTP_URI__
+      - SECRET_PROWLARR_API_KEY=__SECRET_PROWLARR_API_KEY__
+      - TRANSMISSION_HTTP_URI=__API_TRANSMISSION_HTTP_URI__
+    ports:
+      - __NOUFLIX_API_WS_PORT__:8080
+    depends_on:
+      - torrent-indexer
+      - torrent-client-leecher
+    restart: unless-stopped
+
+  videoclub:
+    build: ./services/videoclub
+    image: nouflix/videoclub
+    container_name: nouflix-videoclub
+    environment:
+      - TZ=__TZ__
+    ports:
+      - __VIDEOCLUB_HTTP_PORT__:8080
+    depends_on:
+      - api
+    restart: unless-stopped
 ')m4_dnl

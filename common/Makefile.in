@@ -42,10 +42,10 @@ TSFILES_SRC           = $(shell find $(SRCDIR) -name '*.ts')
 TSFILES_OUT           = $(patsubst $(SRCDIR)/%.ts,$(BUILDIR)/src/%.js,$(TSFILES_SRC))
 DTS_STAMP             = $(BUILDIR)/.dts.stamp
 
-.PHONY: all install build dev test check format format-all lint lint-all clean distclean
+.PHONY: all install-deps build dev test check format format-all lint lint-all clean distclean
 all: build
 
-install:
+install-deps:
 	NODE_ENV=development $(PNPM) install
 
 build: $(TSFILES_OUT) $(DTS_STAMP)

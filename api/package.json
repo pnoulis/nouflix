@@ -4,6 +4,9 @@
   "version": "0.0.1",
   "type": "module",
   "private": true,
+  "files": [
+    "build/src"
+  ],
   "repository": "github:pnoulis/nouflix",
   "author": "pavlos noulis <pavlos.noulis@gmail.com>",
   "scripts": {

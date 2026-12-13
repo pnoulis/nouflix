@@ -17,6 +17,10 @@ export BUILDIR             = __BUILDIR__
 export SRCDIR_ABS          = $(SRCDIR_TOP_ABS)/src
 export SRCDIR              = $(SRCDIR_TOP)/src
 
+# Install paths
+DESTDIR                   ?=
+PREFIX                    ?= /opt/nouflix-api
+
 # Utilities
 export ECMA_VERSION        = esnext
 NODE_VERSION               = __NODE_VERSION__
@@ -52,11 +56,18 @@ TSFILES_OUT                = $(patsubst $(SRCDIR)/%.ts,$(BUILDIR)/src/%.js,$(TSF
 TEST_TSFILES_SRC           = $(shell find $(SRCDIR_TOP)/tests -name '*.ts')
 TEST_TSFILES_OUT           = $(patsubst $(SRCDIR_TOP)/tests/%.ts,$(BUILDIR)/tests/%.js,$(TEST_TSFILES_SRC))
 
-.PHONY: all install build build-tests start dev test check format format-all lint lint-all clean distclean
+.PHONY: all install-deps install build build-tests start dev test check format format-all lint lint-all clean distclean
 all: build
 
-install:
+install-deps:
 	NODE_ENV=development $(PNPM) install
+
+install: build
+	@test -n "$(PREFIX)" && test "$(PREFIX)" != "/"
+	rm -rf "$(DESTDIR)$(PREFIX)"
+	mkdir -p "$(dir $(DESTDIR)$(PREFIX))"
+	PATH="$(NVM_BIN):$$PATH" $(PNPM) --filter $(APPID) deploy --prod --ignore-scripts --prefer-offline "$(DESTDIR)$(PREFIX)"
+	chmod -R a+rX "$(DESTDIR)$(PREFIX)"
 
 build: $(TSFILES_OUT)
 

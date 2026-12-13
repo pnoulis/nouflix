@@ -106,6 +106,21 @@ resolve_mode() {
     esac
 }
 
+require_env() {
+    local name="$1"
+    if [[ -z "${!name:-}" ]]; then
+        fatal "Missing required environment variable: ${name}"
+    fi
+}
+
+validate_uint() {
+    local name="$1"
+    local value="$2"
+    if [[ ! "$value" =~ ^[0-9]+$ ]]; then
+        fatal "Invalid ${name}: ${value} (expected non-negative integer)"
+    fi
+}
+
 validate_port() {
     local name="$1"
     local value="$2"
@@ -114,7 +129,7 @@ validate_port() {
     fi
 }
 
-render_makefile() {
+render_template() {
     local template="$1"
     local output="$2"
     shift 2
@@ -122,14 +137,19 @@ render_makefile() {
     local m4_cmd="${m4_bin:-m4}"
     command -v "$m4_cmd" >/dev/null 2>&1 || fatal "m4 not found: $m4_cmd"
 
-    local out_dir tmp_file
+    local out_dir out_base tmp_file
     out_dir="$(dirname -- "$output")"
-    tmp_file="$(mktemp "${out_dir}/.Makefile.XXXXXX")"
+    out_base="$(basename -- "$output")"
+    tmp_file="$(mktemp "${out_dir}/.${out_base}.XXXXXX")"
     if ! "$m4_cmd" -P "$@" "$template" > "$tmp_file"; then
         rm -f "$tmp_file"
         fatal "Failed to generate $output from $template"
     fi
     mv "$tmp_file" "$output"
+}
+
+render_makefile() {
+    render_template "$@"
 }
 
 cli_parse_arg() {

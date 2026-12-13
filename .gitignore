@@ -1,4 +1,6 @@
 /Makefile
+/compose.yaml
+/services/*/Dockerfile
 /node_modules/
 /var/
 /.env

@@ -6,13 +6,13 @@ services:
     image: nouflix/prowlarr
     container_name: nouflix-torrent-indexer
     environment:
-      - PUID=${PUID:-1000}
-      - PGID=${PGID:-1000}
-      - TZ=${TZ:-Europe/Athens}
+      - PUID=__PUID__
+      - PGID=__PGID__
+      - TZ=__TZ__
     volumes:
       - ./var/prowlarr-config:/config
     ports:
-      - ${TORRENT_INDEXER_PORT:-9696}:9696
+      - __PROWLARR_HTTP_PORT__:9696
     restart: unless-stopped
 
   torrent-client-leecher:
@@ -20,46 +20,44 @@ services:
     image: nouflix/transmission
     container_name: nouflix-torrent-client-leecher
     environment:
-      - PUID=${PUID:-1000}
-      - PGID=${PGID:-1000}
-      - TZ=${TZ:-Europe/Athens}
-      - USER=${TORRENT_CLIENT_USER:-}
-      - PASS=${TORRENT_CLIENT_PASS:-}
+      - PUID=__PUID__
+      - PGID=__PGID__
+      - TZ=__TZ__
+      - USER=__TRANSMISSION_HTTP_USERNAME__
+      - PASS=__TRANSMISSION_HTTP_PASSWORD__
     volumes:
       - ./var/transmission-config:/config
       - ./var/downloads:/downloads
       - ./var/watch:/watch
     ports:
-      - ${TORRENT_CLIENT_RPC_PORT:-9092}:9091
-      - ${TORRENT_CLIENT_PEER_PORT:-51414}:51413
-      - ${TORRENT_CLIENT_PEER_PORT:-51414}:51413/udp
+      - __TRANSMISSION_HTTP_PORT__:9091
+      - __TRANSMISSION_PEER_PORT__:51413
+      - __TRANSMISSION_PEER_PORT__:51413/udp
     restart: unless-stopped
-
+m4_ifelse(__MODE__, `development', `
   torrent-client-seeder:
     build: ./services/transmission
     image: nouflix/transmission
     container_name: nouflix-torrent-client-seeder
-    profiles:
-      - test
     environment:
-      - PUID=${PUID:-1000}
-      - PGID=${PGID:-1000}
-      - TZ=${TZ:-Europe/Athens}
+      - PUID=__PUID__
+      - PGID=__PGID__
+      - TZ=__TZ__
     volumes:
       - ./services/transmission/test-data:/downloads/complete:ro
       - ./services/transmission/seed-init.sh:/custom-cont-init.d/99-seed-torrents.sh:ro
     ports:
-      - ${TORRENT_SEEDER_RPC_PORT:-9093}:9091
+      - __TRANSMISSION_SEEDER_HTTP_PORT__:9091
     restart: "no"
 
   torrent-tracker:
     build: ./services/torrent-tracker
     image: nouflix/torrent-tracker
     container_name: nouflix-torrent-tracker
-    profiles:
-      - test
     environment:
-      - TRACKER_PORT=6969
+      - TRACKER_HOST=__TORRENT_TRACKER_HTTP_HOST__
+      - TRACKER_PORT=__TORRENT_TRACKER_HTTP_PORT__
     ports:
-      - ${TORRENT_TRACKER_PORT:-6969}:6969
+      - __TORRENT_TRACKER_HTTP_PORT__:__TORRENT_TRACKER_HTTP_PORT__
     restart: "no"
+')m4_dnl

@@ -38,11 +38,11 @@ host: http://localhost:9092
 guest: http://torrent-client-leecher:9091
 endpoint: http://localhost:9092/transmission/web/
 
-### torrent-client-seeder (transmission, `test` profile)
+### torrent-client-seeder (transmission, `--dev` only)
 host: http://localhost:9093
 guest: http://torrent-client-seeder:9091
 
-### torrent-tracker (nodejs server, `test` profile)
+### torrent-tracker (nodejs server, `--dev` only)
 host: http://localhost:6969/status
 guest: http://torrent-tracker:6969/announce
 
@@ -55,20 +55,20 @@ guest: http://torrent-indexer:9696/
 - `common/` — Shared wire-contract types, query builders, and Typia validators (`nouflix-common`)
 - `api/` — Nouflix JSON-RPC WebSocket API & media manager (`nouflix-api`)
 - `videoclub/` — Nouflix movie discovery & request storefront (`nouflix-videoclub`)
-- `services/` — Dockerized supporting services (`prowlarr`, `transmission`, `torrent-tracker`)
+- `services/` — Dockerized supporting service templates (`prowlarr`, `transmission`, `torrent-tracker`)
 - `scripts/` — Shared configure helper libraries (`configure-lib.sh`, `versions.sh`, `url.sh`)
-- `configure`, `Makefile.in`, `pnpm-workspace.yaml`, & `compose.yaml` — Top-level orchestrator and pnpm workspace for configuring, building, testing, and running the stack
+- `configure`, `Makefile.in`, `compose.yaml.in`, & `pnpm-workspace.yaml` — Top-level orchestrator and pnpm workspace for configuring, building, testing, and running the stack
 
 ## Development
 
-Configure the workspace (runs subproject configures recursively, installs pnpm workspace dependencies, and generates all `Makefile`s from `Makefile.in`) and build:
+Configure the workspace (runs subproject configures recursively, installs pnpm workspace dependencies, and generates all `Makefile`s, `compose.yaml`, and service `Dockerfile`s from their `.in` templates) and build:
 
 ```bash
 ./configure
 make build
 ```
 
-You can also configure a single subproject standalone (e.g. `cd videoclub && ./configure`). Pass `--prod` for production builds or `--env-file=FILE` to load a custom `.env` file (defaults to root `.env`).
+You can also configure a single subproject standalone (e.g. `cd videoclub && ./configure`). Pass `--prod` for production builds (omitting dev/test Docker services from `compose.yaml`) or `--env-file=FILE` to load a custom `.env` file (defaults to root `.env`).
 
 Run the API, common watcher, and videoclub dev servers together:
 
@@ -76,10 +76,10 @@ Run the API, common watcher, and videoclub dev servers together:
 make dev
 ```
 
-Start supporting Docker services in testing mode:
+Start supporting Docker services (includes seeder & tracker when configured with `--dev`, or production services only when configured with `--prod`):
 
 ```bash
-make up-test
+make up
 ```
 
 Run type-checks, linting, and tests across all subprojects:

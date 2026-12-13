@@ -1,8 +1,15 @@
 import http from "node:http";
 import os from "node:os";
 
-const PORT = Number(process.env.TRACKER_PORT ?? process.argv[2] ?? 6969);
-const HOST = process.env.TRACKER_HOST ?? "0.0.0.0";
+const rawPort = process.env.TRACKER_PORT ?? process.argv[2];
+const PORT = Number(rawPort);
+if (!rawPort || !Number.isInteger(PORT) || PORT < 1 || PORT > 65535) {
+  throw new Error("Missing or invalid environment variable TRACKER_PORT");
+}
+const HOST = process.env.TRACKER_HOST;
+if (!HOST) {
+  throw new Error("Missing required environment variable TRACKER_HOST");
+}
 const ANNOUNCE_INTERVAL = 10; // seconds (short for fast local testing)
 const PEER_TTL_MS = 5 * 60 * 1000;
 

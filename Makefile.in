@@ -16,6 +16,7 @@ NODE_VVERSION         = v$(NODE_VERSION)
 NVM_BIN               = __NVM_BIN__
 NODE                  = __NODE__
 PNPM                  = __PNPM__
+DOCKER                = __DOCKER__
 SUBPROJECTS           = common api videoclub
 ARGS                 ?=
 
@@ -35,7 +36,7 @@ export NODE_ENV       = __NODE_ENV__
 	clean clean-common clean-api clean-videoclub \
 	distclean distclean-common distclean-api distclean-videoclub \
 	start-api dev-common dev-api dev-videoclub dev \
-	up up-test down
+	up down
 
 all: build
 
@@ -114,7 +115,7 @@ clean-videoclub:
 
 distclean: distclean-common distclean-api distclean-videoclub
 	rm -fr node_modules
-	-rm -f Makefile
+	-rm -f Makefile compose.yaml services/*/Dockerfile
 distclean-common:
 	$(MAKE) -C common distclean
 distclean-api:
@@ -143,10 +144,7 @@ dev: build-common
 	wait $$pid_common $$pid_api $$pid_videoclub
 
 up:
-	docker compose up -d
-
-up-test:
-	docker compose --profile test up -d
+	$(DOCKER) compose up -d
 
 down:
-	docker compose --profile test down
+	$(DOCKER) compose down

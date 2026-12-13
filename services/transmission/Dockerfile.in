@@ -1,8 +1,8 @@
 FROM lscr.io/linuxserver/transmission:latest
 
-ENV PUID=1000 \
-    PGID=1000 \
-    TZ=Europe/Athens
+ENV PUID=__PUID__ \
+    PGID=__PGID__ \
+    TZ=__TZ__
 
 EXPOSE 9091 51413 51413/udp
 

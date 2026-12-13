@@ -1,0 +1,12 @@
+FROM node:alpine
+
+WORKDIR /app
+
+COPY local-tracker.js /app/local-tracker.js
+
+ENV TRACKER_HOST=__TORRENT_TRACKER_HTTP_HOST__ \
+    TRACKER_PORT=__TORRENT_TRACKER_HTTP_PORT__
+
+EXPOSE __TORRENT_TRACKER_HTTP_PORT__
+
+CMD ["node", "/app/local-tracker.js"]

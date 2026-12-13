@@ -6,6 +6,7 @@ M4_VERSION="1.4.*"
 NODE_VERSION="26.11.1"
 NODE_VVERSION="v${NODE_VERSION}"
 PNPM_VERSION="12.*"
+DOCKER_VERSION="29.*"
 
 SUBPROJECTS=(common api videoclub)
 
@@ -68,7 +69,7 @@ main() {
     resolve_config
     install_dependencies
     build_m4_defs
-    render_makefile "${srcdir_top_abs}/Makefile.in" "Makefile" "${m4_defs[@]}"
+    render_files
     print_summary
 }
 
@@ -78,6 +79,9 @@ resolve_toolchain() {
 
     require_command "m4" "$M4_VERSION"
     m4_bin="$CHECK_CMD_PATH"
+
+    require_command "docker" "$DOCKER_VERSION"
+    docker_bin="$CHECK_CMD_PATH"
 
     local nvm_dir="${NVM_DIR:-$HOME/.nvm}"
     nvm_bin="${nvm_dir}/versions/node/${NODE_VVERSION}/bin"
@@ -133,6 +137,29 @@ resolve_config() {
             node_env=production
             ;;
     esac
+
+    require_env "PUID"
+    validate_uint "PUID" "$PUID"
+    require_env "PGID"
+    validate_uint "PGID" "$PGID"
+    require_env "TZ"
+
+    resolve_service_uri "PROWLARR_HTTP"
+    require_env "PROWLARR_HTTP_PORT"
+
+    resolve_service_uri "TRANSMISSION_HTTP"
+    require_env "TRANSMISSION_HTTP_PORT"
+
+    require_env "TRANSMISSION_PEER_PORT"
+    validate_port "TRANSMISSION_PEER_PORT" "$TRANSMISSION_PEER_PORT"
+
+    if [[ "$mode" == "development" ]]; then
+        resolve_service_uri "TRANSMISSION_SEEDER_HTTP"
+        require_env "TRANSMISSION_SEEDER_HTTP_PORT"
+
+        resolve_service_uri "TORRENT_TRACKER_HTTP"
+        require_env "TORRENT_TRACKER_HTTP_PORT"
+    fi
 }
 
 install_dependencies() {
@@ -150,6 +177,7 @@ install_dependencies() {
 build_m4_defs() {
     m4_defs=(
         -D__BASH__="$bash_bin"
+        -D__DOCKER__="$docker_bin"
         -D__SRCDIR_TOP_ABS__="$srcdir_top_abs"
         -D__SRCDIR_TOP__="$srcdir_top"
         -D__NODE_VERSION__="$NODE_VERSION"
@@ -158,11 +186,38 @@ build_m4_defs() {
         -D__PNPM__="$pnpm_bin"
         -D__MODE__="$mode"
         -D__NODE_ENV__="$node_env"
+        -D__PUID__="$PUID"
+        -D__PGID__="$PGID"
+        -D__TZ__="$TZ"
+        -D__TRANSMISSION_PEER_PORT__="$TRANSMISSION_PEER_PORT"
     )
+    append_service_uri_m4_defs "PROWLARR_HTTP" m4_defs
+    append_service_uri_m4_defs "TRANSMISSION_HTTP" m4_defs
+    if [[ "$mode" == "development" ]]; then
+        append_service_uri_m4_defs "TRANSMISSION_SEEDER_HTTP" m4_defs
+        append_service_uri_m4_defs "TORRENT_TRACKER_HTTP" m4_defs
+    fi
+}
+
+render_files() {
+    render_template "${srcdir_top_abs}/Makefile.in" "Makefile" "${m4_defs[@]}"
+    render_template "${srcdir_top_abs}/compose.yaml.in" "compose.yaml" "${m4_defs[@]}"
+    render_template "${srcdir_top_abs}/services/prowlarr/Dockerfile.in" "${srcdir_top_abs}/services/prowlarr/Dockerfile" "${m4_defs[@]}"
+    render_template "${srcdir_top_abs}/services/transmission/Dockerfile.in" "${srcdir_top_abs}/services/transmission/Dockerfile" "${m4_defs[@]}"
+
+    if [[ "$mode" == "development" ]]; then
+        render_template "${srcdir_top_abs}/services/torrent-tracker/Dockerfile.in" "${srcdir_top_abs}/services/torrent-tracker/Dockerfile" "${m4_defs[@]}"
+    else
+        rm -f "${srcdir_top_abs}/services/torrent-tracker/Dockerfile"
+    fi
 }
 
 print_summary() {
-    info "Generated root Makefile (node=${NODE_VVERSION}, mode=${mode}, node_env=${node_env}, subprojects=${SUBPROJECTS[*]})"
+    local docker_summary="prowlarr=:${PROWLARR_HTTP_PORT}, transmission=:${TRANSMISSION_HTTP_PORT}/peer:${TRANSMISSION_PEER_PORT}"
+    if [[ "$mode" == "development" ]]; then
+        docker_summary+=", seeder=:${TRANSMISSION_SEEDER_HTTP_PORT}, tracker=$(redact_uri "$TORRENT_TRACKER_HTTP_URI")"
+    fi
+    info "Generated root Makefile, compose.yaml, and service Dockerfiles (node=${NODE_VVERSION}, mode=${mode}, node_env=${node_env}, subprojects=${SUBPROJECTS[*]}, ${docker_summary})"
 }
 
 cli_parse_argv() {

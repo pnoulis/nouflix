@@ -1,4 +1,7 @@
+// https://wiki.servarr.com/en/prowlarr/search
+// https://prowlarr.com/docs/api/
 import { URL } from "node:url";
+import assert from "node:assert/strict";
 import {
   type SearchResponse,
   type SearchParams,
@@ -14,19 +17,17 @@ import {
   isRedirectStatus,
 } from "nouflix-common";
 
-if (!process.env.SECRET_PROWLARR_API_KEY) {
-  throw new Error(
-    "Missing required environment variable SECRET_PROWLARR_API_KEY",
-  );
-}
+assert(
+  process.env.SECRET_PROWLARR_API_KEY,
+  "Missing required environment variable SECRET_PROWLARR_API_KEY",
+);
 const SECRET_PROWLARR_API_KEY: string = process.env.SECRET_PROWLARR_API_KEY;
-if (!process.env.PROWLARR_HTTP_URI) {
-  throw new Error("Missing required environment variable PROWLARR_HTTP_URI");
-}
-const PROWLARR_HTTP_URI: string = process.env.PROWLARR_HTTP_URI;
 
-// https://wiki.servarr.com/en/prowlarr/search
-// https://prowlarr.com/docs/api/
+assert(
+  process.env.PROWLARR_HTTP_URI,
+  "Missing required environment variable PROWLARR_HTTP_URI",
+);
+const PROWLARR_HTTP_URI: string = process.env.PROWLARR_HTTP_URI;
 
 export function buildSearchUrl<P extends string>(
   category: SearchCategory,
@@ -138,7 +139,7 @@ async function followTorrent(
   tries = 5,
 ): Promise<Uint8Array | string> {
   if (tries <= 0) {
-    throw new Error("Too many redirects while resolving magnet");
+    throw new Error("Too many redirects while following torrent");
   }
 
   const headers = new Headers();

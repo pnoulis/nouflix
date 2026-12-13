@@ -18,7 +18,7 @@ export SRCDIR_ABS          = $(SRCDIR_TOP_ABS)/src
 export SRCDIR              = $(SRCDIR_TOP)/src
 
 # Utilities
-ECMA_VERSION               = es2026
+export ECMA_VERSION        = esnext
 NODE_VERSION               = __NODE_VERSION__
 NODE_VVERSION              = v$(NODE_VERSION)
 NVM_BIN                    = __NVM_BIN__
@@ -26,9 +26,6 @@ NODE_MODULES               = $(SRCDIR_TOP)/node_modules
 PNPM                       = __PNPM__
 NODE                       = __NODE__
 TSC                        = $(NODE_MODULES)/.bin/tsc
-TSC_FLAGS                  = --project $(SRCDIR_TOP)/tsconfig.json
-TSX                        = $(NODE) --experimental-strip-types --experimental-transform-types
-ESBUILD                    = $(NODE_MODULES)/.bin/esbuild
 PRETTIER                   = $(NODE_MODULES)/.bin/prettier
 PRETTIER_FLAGS             = --config $(SRCDIR_TOP)/prettier.config.mjs --write
 ESLINT                     = $(NODE_MODULES)/.bin/eslint

@@ -1,13 +1,18 @@
+import assert from "node:assert/strict";
 import * as esbuild from "esbuild";
 import UnpluginTypia from "@typia/unplugin/esbuild";
 
 const [input, output, tsconfig] = process.argv.slice(2);
-const isProd = (process.env.MODE || "development") === "production";
+assert(
+  input && output && tsconfig,
+  "Usage: node esbuild.config.mjs <input> <output> <tsconfig>",
+);
 
-if (!input || !output) {
-  console.error("Usage: node esbuild.config.mjs <input> <output>");
-  process.exit(1);
-}
+const { MODE, ECMA_VERSION } = process.env;
+assert(MODE, "Missing required environment variable MODE");
+assert(ECMA_VERSION, "Missing required environment variable ECMA_VERSION");
+
+const isProd = MODE === "production";
 
 /** @type {import("esbuild").Plugin} */
 const rewriteRelativeTsImports = {
@@ -30,8 +35,14 @@ await esbuild.build({
   packages: "external",
   platform: "node",
   format: "esm",
-  target: "esnext",
+  target: ECMA_VERSION,
   sourcemap: !isProd,
+  minifySyntax: isProd,
+  minifyWhitespace: isProd,
+  legalComments: isProd ? "none" : "eof",
   tsconfig: tsconfig,
+  define: {
+    "process.env.MODE": JSON.stringify(MODE),
+  },
   plugins: [UnpluginTypia({ tsconfig }), rewriteRelativeTsImports],
 });

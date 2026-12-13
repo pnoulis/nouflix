@@ -11,13 +11,17 @@ import type { Language, SubtitleQuery } from "nouflix-common";
 
 // https://opensubtitles.stoplight.io/docs/opensubtitles-api/e3750fd63a100-getting-started
 
-const OPENSUBS_NAME: string =
-  process.env.OPENSUBS_NAME || "opensubtitles.com";
+const OPENSUBS_NAME: string = process.env.OPENSUBS_NAME || "opensubtitles.com";
 if (!process.env.OPENSUBS_HTTP_URI) {
   throw new Error("Missing required environment variable OPENSUBS_HTTP_URI");
 }
 const OPENSUBS_HTTP_URI: string = process.env.OPENSUBS_HTTP_URI;
-const OPENSUBS_API_KEY: string = process.env.OPENSUBS_API_KEY || "";
+if (!process.env.SECRET_OPENSUBS_API_KEY) {
+  throw new Error(
+    "Missing required environment variable SECRET_OPENSUBS_API_KEY",
+  );
+}
+const SECRET_OPENSUBS_API_KEY: string = process.env.SECRET_OPENSUBS_API_KEY;
 const OPENSUBS_USER_AGENT: string =
   process.env.OPENSUBS_USER_AGENT || "nouflixdev v0.0.1";
 
@@ -72,7 +76,7 @@ export async function searchMovie(
   const res = await fetch(url, {
     method: "GET",
     headers: {
-      ["api-key"]: OPENSUBS_API_KEY,
+      ["api-key"]: SECRET_OPENSUBS_API_KEY,
       ["content-type"]: "application/json",
       ["user-agent"]: OPENSUBS_USER_AGENT,
       ["redirect"]: "follow",

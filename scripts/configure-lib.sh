@@ -118,6 +118,16 @@ require_env() {
     fi
 }
 
+require_secret() {
+    local name="$1"
+    if [[ "$name" != SECRET_* ]]; then
+        fatal "Secret variable name must start with SECRET_: ${name}"
+    fi
+    if [[ -z "${!name:-}" ]]; then
+        fatal "Missing required secret environment variable: ${name}"
+    fi
+}
+
 validate_uint() {
     local name="$1"
     local value="$2"

@@ -36,18 +36,18 @@ ESLINT_FLAGS               = --config $(SRCDIR_TOP)/eslint.config.mjs --max-warn
 NODEMON                    = $(NODE_MODULES)/.bin/nodemon
 
 # API configuration options
-export MODE                  = __MODE__
-export NODE_ENV              = __NODE_ENV__
-export NOUFLIX_API_WS_HOST   = __NOUFLIX_API_WS_HOST__
-export NOUFLIX_API_WS_PORT   = __NOUFLIX_API_WS_PORT__
-export NOUFLIX_API_TEST_PORT = __NOUFLIX_API_TEST_PORT__
-export OPENSUBS_NAME         = __OPENSUBS_NAME__
-export OPENSUBS_HTTP_URI     = __OPENSUBS_HTTP_URI__
-export OPENSUBS_API_KEY      = __OPENSUBS_API_KEY__
-export OPENSUBS_USER_AGENT   = __OPENSUBS_USER_AGENT__
-export PROWLARR_HTTP_URI     = __PROWLARR_HTTP_URI__
-export PROWLARR_API_KEY      = __PROWLARR_API_KEY__
-export TRANSMISSION_HTTP_URI = __TRANSMISSION_HTTP_URI__
+export MODE                    = __MODE__
+export NODE_ENV                = __NODE_ENV__
+export NOUFLIX_API_WS_HOST     = __NOUFLIX_API_WS_HOST__
+export NOUFLIX_API_WS_PORT     = __NOUFLIX_API_WS_PORT__
+export NOUFLIX_API_TEST_PORT   = __NOUFLIX_API_TEST_PORT__
+export OPENSUBS_NAME           = __OPENSUBS_NAME__
+export OPENSUBS_HTTP_URI       = __OPENSUBS_HTTP_URI__
+export SECRET_OPENSUBS_API_KEY = __SECRET_OPENSUBS_API_KEY__
+export OPENSUBS_USER_AGENT     = __OPENSUBS_USER_AGENT__
+export PROWLARR_HTTP_URI       = __PROWLARR_HTTP_URI__
+export SECRET_PROWLARR_API_KEY = __SECRET_PROWLARR_API_KEY__
+export TRANSMISSION_HTTP_URI   = __TRANSMISSION_HTTP_URI__
 
 # Build targets
 TSFILES_SRC                = $(shell find $(SRCDIR) -name '*.ts')

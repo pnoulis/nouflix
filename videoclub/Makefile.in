@@ -36,7 +36,7 @@ export NODE_ENV            = __NODE_ENV__
 export VIDEOCLUB_HTTP_HOST = __VIDEOCLUB_HTTP_HOST__
 export VIDEOCLUB_HTTP_PORT = __VIDEOCLUB_HTTP_PORT__
 export NOUFLIX_API_WS_URI  = __NOUFLIX_API_WS_URI__
-export TMDB_API_KEY        = __TMDB_API_KEY__
+export SECRET_TMDB_API_KEY = __SECRET_TMDB_API_KEY__
 
 .PHONY: all install build dev check test format format-all lint lint-all clean distclean
 all: build

@@ -8,7 +8,12 @@ import {
 } from "./prowlarr.types.ts";
 import { capitalize, type MovieQuery } from "nouflix-common";
 
-const PROWLARR_API_KEY: string = process.env.PROWLARR_API_KEY || "";
+if (!process.env.SECRET_PROWLARR_API_KEY) {
+  throw new Error(
+    "Missing required environment variable SECRET_PROWLARR_API_KEY",
+  );
+}
+const SECRET_PROWLARR_API_KEY: string = process.env.SECRET_PROWLARR_API_KEY;
 if (!process.env.PROWLARR_HTTP_URI) {
   throw new Error("Missing required environment variable PROWLARR_HTTP_URI");
 }
@@ -62,7 +67,7 @@ export async function searchMovie(
   );
 
   const res = await fetch(url, {
-    headers: { "X-Api-Key": PROWLARR_API_KEY },
+    headers: { "X-Api-Key": SECRET_PROWLARR_API_KEY },
   });
 
   if (!res.ok) {

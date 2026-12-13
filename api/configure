@@ -117,9 +117,9 @@ resolve_config() {
     validate_port "NOUFLIX_API_TEST_PORT" "$nouflix_api_test_port"
 
     opensubs_name="${OPENSUBS_NAME:-opensubtitles.com}"
-    opensubs_api_key="${OPENSUBS_API_KEY:-}"
+    require_secret "SECRET_OPENSUBS_API_KEY"
     opensubs_user_agent="${OPENSUBS_USER_AGENT:-nouflixdev v0.0.1}"
-    prowlarr_api_key="${PROWLARR_API_KEY:-}"
+    require_secret "SECRET_PROWLARR_API_KEY"
 }
 
 install_dependencies() {
@@ -149,9 +149,9 @@ build_m4_defs() {
         -D__NODE_ENV__="$node_env"
         -D__NOUFLIX_API_TEST_PORT__="$nouflix_api_test_port"
         -D__OPENSUBS_NAME__="$opensubs_name"
-        -D__OPENSUBS_API_KEY__="$opensubs_api_key"
+        -D__SECRET_OPENSUBS_API_KEY__="$SECRET_OPENSUBS_API_KEY"
         -D__OPENSUBS_USER_AGENT__="$opensubs_user_agent"
-        -D__PROWLARR_API_KEY__="$prowlarr_api_key"
+        -D__SECRET_PROWLARR_API_KEY__="$SECRET_PROWLARR_API_KEY"
     )
     append_service_uri_m4_defs "NOUFLIX_API_WS" m4_defs
     append_service_uri_m4_defs "OPENSUBS_HTTP" m4_defs
@@ -160,17 +160,7 @@ build_m4_defs() {
 }
 
 print_summary() {
-    local opensubs_key_status="unset"
-    if [[ -n "$opensubs_api_key" ]]; then
-        opensubs_key_status="configured"
-    fi
-
-    local prowlarr_key_status="unset"
-    if [[ -n "$prowlarr_api_key" ]]; then
-        prowlarr_key_status="configured"
-    fi
-
-    info "Generated Makefile (node=${NODE_VVERSION}, mode=${mode}, node_env=${node_env}, api=$(redact_uri "$NOUFLIX_API_WS_URI"), test_port=${nouflix_api_test_port}, opensubs=$(redact_uri "$OPENSUBS_HTTP_URI") [${opensubs_key_status}], prowlarr=$(redact_uri "$PROWLARR_HTTP_URI") [${prowlarr_key_status}], transmission=$(redact_uri "$TRANSMISSION_HTTP_URI"))"
+    info "Generated Makefile (node=${NODE_VVERSION}, mode=${mode}, node_env=${node_env}, api=$(redact_uri "$NOUFLIX_API_WS_URI"), test_port=${nouflix_api_test_port}, opensubs=$(redact_uri "$OPENSUBS_HTTP_URI") [secret configured], prowlarr=$(redact_uri "$PROWLARR_HTTP_URI") [secret configured], transmission=$(redact_uri "$TRANSMISSION_HTTP_URI"))"
 }
 
 cli_parse_argv() {

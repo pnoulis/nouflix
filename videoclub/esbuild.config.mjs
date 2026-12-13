@@ -13,6 +13,10 @@ const nouflixApiWsUri = process.env.NOUFLIX_API_WS_URI;
 if (!nouflixApiWsUri) {
   throw new Error("Missing required environment variable NOUFLIX_API_WS_URI");
 }
+const secretTmdbApiKey = process.env.SECRET_TMDB_API_KEY;
+if (!secretTmdbApiKey) {
+  throw new Error("Missing required environment variable SECRET_TMDB_API_KEY");
+}
 
 /** @type {import("esbuild").Plugin} */
 const copyHtmlPlugin = {
@@ -44,9 +48,7 @@ const buildOptions = {
   logOverride: { "ignored-bare-import": "silent" },
   define: {
     "process.env.NODE_ENV": JSON.stringify(nodeEnv),
-    __TMDB_API_KEY__: JSON.stringify(
-      process.env.TMDB_API_KEY || "FAKE_TMDB_API_KEY",
-    ),
+    __TMDB_API_KEY__: JSON.stringify(secretTmdbApiKey),
     __NOUFLIX_WS_URL__: JSON.stringify(nouflixApiWsUri),
   },
   plugins: [copyHtmlPlugin],

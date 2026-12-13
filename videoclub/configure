@@ -110,7 +110,7 @@ resolve_config() {
 
     resolve_service_uri "VIDEOCLUB_HTTP"
     resolve_service_uri "NOUFLIX_API_WS"
-    tmdb_api_key="${TMDB_API_KEY:-}"
+    require_secret "SECRET_TMDB_API_KEY"
 }
 
 install_dependencies() {
@@ -138,16 +138,16 @@ build_m4_defs() {
         -D__PNPM__="$pnpm_bin"
         -D__MODE__="$mode"
         -D__NODE_ENV__="$node_env"
-        -D__TMDB_API_KEY__="$tmdb_api_key"
+        -D__SECRET_TMDB_API_KEY__="$SECRET_TMDB_API_KEY"
     )
     append_service_uri_m4_defs "VIDEOCLUB_HTTP" m4_defs
     append_service_uri_m4_defs "NOUFLIX_API_WS" m4_defs
 }
 
 print_summary() {
-    local tmdb_status="unset (using mock catalog)"
-    if [[ -n "$tmdb_api_key" ]]; then
-        tmdb_status="configured"
+    local tmdb_status="secret configured"
+    if [[ "$SECRET_TMDB_API_KEY" == "FAKE_TMDB_API_KEY" ]]; then
+        tmdb_status="mock catalog"
     fi
 
     info "Generated Makefile (node=${NODE_VVERSION}, mode=${mode}, node_env=${node_env}, videoclub=$(redact_uri "$VIDEOCLUB_HTTP_URI"), ws=$(redact_uri "$NOUFLIX_API_WS_URI"), tmdb=${tmdb_status})"

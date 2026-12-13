@@ -7,6 +7,8 @@ import {
 } from "./api.types.ts";
 import { searchTorrent } from "./routes/searchTorrent.ts";
 import { searchSubtitle } from "./routes/searchSubtitle.ts";
+import { downloadTorrent } from "./routes/downloadTorrent.ts";
+import { listTorrents } from "./routes/listTorrents.ts";
 import {
   subscribeTorrentProgress,
   unsubscribeTorrentProgress,
@@ -21,6 +23,12 @@ export async function router(ctx: Context, next: Next) {
       break;
     case "torrent.search":
       result = await searchTorrent(ctx);
+      break;
+    case "torrent.download":
+      result = await downloadTorrent(ctx);
+      break;
+    case "torrent.list":
+      result = await listTorrents(ctx);
       break;
     case "subtitle.search":
       result = await searchSubtitle(ctx);

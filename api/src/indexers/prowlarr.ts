@@ -12,7 +12,6 @@ import {
 import {
   capitalize,
   type MovieQuery,
-  type Torrent,
   resolveResponseBody,
   isRedirectStatus,
 } from "nouflix-common";
@@ -114,9 +113,10 @@ export async function searchMovieAgent(
   return [];
 }
 
-export async function resolveTorrent(
-  torrentEntry: Torrent,
-): Promise<string | Uint8Array> {
+export async function resolveTorrent(torrentEntry: {
+  downloadUrl?: string | null;
+  magnetUrl?: string | null;
+}): Promise<string | Uint8Array> {
   let torrent: string | Uint8Array = "";
 
   if (torrentEntry.downloadUrl) {

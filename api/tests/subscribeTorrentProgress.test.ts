@@ -67,9 +67,33 @@ describe("subscribeTorrentProgress", () => {
     t.mock.timers.enable({ apis: ["setInterval"] });
 
     const torrents = [
-      { id: 1, percent_done: 0.5, rate_download: 131072, eta: 10, status: TorrentStatus.Downloading },
-      { id: 2, percent_done: 1, rate_download: 0, eta: -1, status: TorrentStatus.Seeding },
-      { id: 3, percent_done: 0.2, rate_download: 0, eta: -1, status: TorrentStatus.Stopped },
+      {
+        id: 1,
+        name: "Big Buck Bunny",
+        percent_done: 0.5,
+        rate_download: 131072,
+        eta: 10,
+        total_size: 104857600,
+        status: TorrentStatus.Downloading,
+      },
+      {
+        id: 2,
+        name: "Sintel",
+        percent_done: 1,
+        rate_download: 0,
+        eta: -1,
+        total_size: 52428800,
+        status: TorrentStatus.Seeding,
+      },
+      {
+        id: 3,
+        name: "Tears of Steel",
+        percent_done: 0.2,
+        rate_download: 0,
+        eta: -1,
+        total_size: 209715200,
+        status: TorrentStatus.Stopped,
+      },
     ];
 
     const fetched = mockFetch(() =>

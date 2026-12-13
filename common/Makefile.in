@@ -18,6 +18,7 @@ export SRCDIR_ABS     = $(SRCDIR_TOP_ABS)/src
 export SRCDIR         = $(SRCDIR_TOP)/src
 
 # Utilities
+export ECMA_VERSION   = esnext
 NODE_VERSION          = __NODE_VERSION__
 NODE_VVERSION         = v$(NODE_VERSION)
 NVM_BIN               = __NVM_BIN__
@@ -25,6 +26,7 @@ NODE_MODULES          = $(SRCDIR_TOP)/node_modules
 PNPM                  = __PNPM__
 NODE                  = __NODE__
 TSC                   = $(NODE_MODULES)/.bin/tsc
+TSC_DTS_FLAGS         = m4_ifelse(__MODE__, `production', `--emitDeclarationOnly --declarationMap false', `--emitDeclarationOnly')
 PRETTIER              = $(NODE_MODULES)/.bin/prettier
 PRETTIER_FLAGS        = --config $(SRCDIR_TOP)/prettier.config.mjs --write
 ESLINT                = $(NODE_MODULES)/.bin/eslint
@@ -52,7 +54,7 @@ $(BUILDIR)/src/%.js: $(SRCDIR)/%.ts $(SRCDIR_TOP)/esbuild.config.mjs
 	$(NODE) $(SRCDIR_TOP)/esbuild.config.mjs $< $@ $(SRCDIR_TOP)/tsconfig.json
 
 $(DTS_STAMP): $(TSFILES_SRC) $(SRCDIR_TOP)/tsconfig.json
-	$(TSC) --project $(SRCDIR_TOP)/tsconfig.json --emitDeclarationOnly
+	$(TSC) --project $(SRCDIR_TOP)/tsconfig.json $(TSC_DTS_FLAGS)
 	touch $@
 
 dev:

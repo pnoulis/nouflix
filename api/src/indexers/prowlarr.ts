@@ -9,8 +9,8 @@ import {
 import { capitalize, type MovieQuery } from "nouflix-common";
 
 const PROWLARR_API_KEY: string = process.env.PROWLARR_API_KEY || "";
-const PROWLARR_URI: string =
-  process.env.PROWLARR_URI || "http://localhost:9696";
+const PROWLARR_HTTP_URI: string =
+  process.env.PROWLARR_HTTP_URI || "http://localhost:9696";
 
 // https://wiki.servarr.com/en/prowlarr/search
 
@@ -20,7 +20,7 @@ export function buildSearchUrl<P extends string>(
   title?: string | null,
   params?: SearchParams<P>,
 ): URL {
-  const url = new URL("/api/v1/search", PROWLARR_URI);
+  const url = new URL("/api/v1/search", PROWLARR_HTTP_URI);
 
   const query: string[] = [];
 

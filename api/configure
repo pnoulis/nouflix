@@ -1,0 +1,232 @@
+#!/usr/bin/env bash
+
+# Toolchain requirements
+BASH_VERSION="5.*"
+M4_VERSION="1.4.*"
+NODE_VERSION="26.11.1"
+NODE_VVERSION="v${NODE_VERSION}"
+PNPM_VERSION="12.*"
+
+# User options
+mode=""
+node_env=""
+skip_install=0
+env_file=""
+env_file_explicit=0
+
+srcdir_top_abs="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" 2>/dev/null && pwd)"
+project_root_abs="$(cd -- "${srcdir_top_abs}/.." 2>/dev/null && pwd)"
+
+# shellcheck source=../scripts/configure-lib.sh
+source "${project_root_abs}/scripts/configure-lib.sh"
+
+usage() {
+    cat <<EOF
+NAME
+     configure - configure the build environment for nouflix-api
+
+SYNOPSIS
+     configure [OPTION]...
+
+OPTIONS
+    --dev
+        Configure the project for development work (default)
+
+    --prod
+        Configure the project for production builds
+
+    --node-env=ENV
+        Set NODE_ENV independently of build mode (e.g. development, production,
+        test). Defaults to the resolved MODE if neither --node-env nor NODE_ENV
+        is provided.
+
+    --skip-install
+        Skip running pnpm install (e.g. when dependencies are already installed)
+
+    --env-file=FILE
+        Load configuration variables from FILE (default: .env alongside configure,
+        falling back to ../.env for unset variables, if present). Variables
+        already set in the environment take precedence.
+
+    -h, --help
+        Display usage information and exit
+EOF
+}
+
+main() {
+    set -o errexit
+    set -o nounset
+    set -o pipefail
+
+    cli_parse_argv "$@"
+    resolve_toolchain
+    resolve_build_paths "$srcdir_top_abs"
+    load_project_env "$srcdir_top_abs" "$project_root_abs"
+    resolve_config
+    install_dependencies
+    build_m4_defs
+    render_makefile "${srcdir_top_abs}/Makefile.in" "Makefile" "${m4_defs[@]}"
+    print_summary
+}
+
+resolve_toolchain() {
+    require_command "bash" "$BASH_VERSION"
+    bash_bin="$CHECK_CMD_PATH"
+
+    require_command "m4" "$M4_VERSION"
+    m4_bin="$CHECK_CMD_PATH"
+
+    local nvm_dir="${NVM_DIR:-$HOME/.nvm}"
+    nvm_bin="${nvm_dir}/versions/node/${NODE_VVERSION}/bin"
+    if [[ -x "${nvm_bin}/node" ]]; then
+        require_command "${nvm_bin}/node" "$NODE_VERSION"
+    else
+        require_command "node" "$NODE_VERSION"
+        nvm_bin="$(dirname -- "$CHECK_CMD_PATH")"
+    fi
+    node_bin="$CHECK_CMD_PATH"
+    PATH="${nvm_bin}:$PATH"
+
+    if [[ -x "${nvm_bin}/pnpm" ]]; then
+        require_command "${nvm_bin}/pnpm" "$PNPM_VERSION"
+    else
+        require_command "pnpm" "$PNPM_VERSION"
+    fi
+    pnpm_bin="$CHECK_CMD_PATH"
+}
+
+resolve_config() {
+    resolve_mode
+
+    node_env="${node_env:-${NODE_ENV:-$mode}}"
+    case "$node_env" in
+        dev)
+            node_env=development
+            ;;
+        prod)
+            node_env=production
+            ;;
+    esac
+
+    resolve_service_uri "NOUFLIX_API_WS" "ws://0.0.0.0:8080"
+    resolve_service_uri "OPENSUBS_HTTP" "https://api.opensubtitles.com"
+    resolve_service_uri "PROWLARR_HTTP" "http://localhost:9696"
+    resolve_service_uri "TRANSMISSION_HTTP" "http://localhost:9092/transmission/rpc"
+
+    nouflix_api_test_port="${NOUFLIX_API_TEST_PORT:-8081}"
+    validate_port "NOUFLIX_API_TEST_PORT" "$nouflix_api_test_port"
+
+    opensubs_name="${OPENSUBS_NAME:-opensubtitles.com}"
+    opensubs_api_key="${OPENSUBS_API_KEY:-}"
+    opensubs_user_agent="${OPENSUBS_USER_AGENT:-nouflixdev v0.0.1}"
+    prowlarr_api_key="${PROWLARR_API_KEY:-}"
+}
+
+install_dependencies() {
+    if (( skip_install )); then
+        return
+    fi
+
+    if [[ "$mode" == "production" ]]; then
+        (cd "$srcdir_top_abs" && PATH="${nvm_bin}:$PATH" NODE_ENV=development "$pnpm_bin" install --frozen-lockfile)
+    else
+        (cd "$srcdir_top_abs" && PATH="${nvm_bin}:$PATH" NODE_ENV=development "$pnpm_bin" install)
+    fi
+}
+
+build_m4_defs() {
+    m4_defs=(
+        -D__BASH__="$bash_bin"
+        -D__SRCDIR_TOP_ABS__="$srcdir_top_abs"
+        -D__SRCDIR_TOP__="$srcdir_top"
+        -D__BUILDIR_ABS__="$buildir_abs"
+        -D__BUILDIR__="$buildir"
+        -D__NODE_VERSION__="$NODE_VERSION"
+        -D__NVM_BIN__="$nvm_bin"
+        -D__NODE__="$node_bin"
+        -D__PNPM__="$pnpm_bin"
+        -D__MODE__="$mode"
+        -D__NODE_ENV__="$node_env"
+        -D__NOUFLIX_API_TEST_PORT__="$nouflix_api_test_port"
+        -D__OPENSUBS_NAME__="$opensubs_name"
+        -D__OPENSUBS_API_KEY__="$opensubs_api_key"
+        -D__OPENSUBS_USER_AGENT__="$opensubs_user_agent"
+        -D__PROWLARR_API_KEY__="$prowlarr_api_key"
+    )
+    append_service_uri_m4_defs "NOUFLIX_API_WS" m4_defs
+    append_service_uri_m4_defs "OPENSUBS_HTTP" m4_defs
+    append_service_uri_m4_defs "PROWLARR_HTTP" m4_defs
+    append_service_uri_m4_defs "TRANSMISSION_HTTP" m4_defs
+}
+
+print_summary() {
+    local opensubs_key_status="unset"
+    if [[ -n "$opensubs_api_key" ]]; then
+        opensubs_key_status="configured"
+    fi
+
+    local prowlarr_key_status="unset"
+    if [[ -n "$prowlarr_api_key" ]]; then
+        prowlarr_key_status="configured"
+    fi
+
+    info "Generated Makefile (node=${NODE_VVERSION}, mode=${mode}, node_env=${node_env}, api=$(redact_uri "$NOUFLIX_API_WS_URI"), test_port=${nouflix_api_test_port}, opensubs=$(redact_uri "$OPENSUBS_HTTP_URI") [${opensubs_key_status}], prowlarr=$(redact_uri "$PROWLARR_HTTP_URI") [${prowlarr_key_status}], transmission=$(redact_uri "$TRANSMISSION_HTTP_URI"))"
+}
+
+cli_parse_argv() {
+    POSARGS=()
+    _param=
+    while (($# > 0)); do
+        case "${1:-}" in
+            --dev)
+                mode='dev'
+                ;;
+            --prod)
+                mode='prod'
+                ;;
+            --node-env | --node-env=*)
+                cli_parse_arg "$@" || shift $?
+                node_env="$_param"
+                ;;
+            --skip-install)
+                skip_install=1
+                ;;
+            --env-file | --env-file=*)
+                cli_parse_arg "$@" || shift $?
+                env_file="$_param"
+                env_file_explicit=1
+                ;;
+            -h | --help)
+                usage
+                exit 0
+                ;;
+            -[a-zA-Z][a-zA-Z]*)
+                local i="${1:-}"
+                shift
+                local rest="$*"
+                set --
+                for i in $(echo "$i" | grep -o '[a-zA-Z]'); do
+                    set -- "$@" "-$i"
+                done
+                # shellcheck disable=SC2086
+                set -- "$@" $rest
+                continue
+                ;;
+            --)
+                shift
+                POSARGS+=("$@")
+                break
+                ;;
+            -[a-zA-Z]* | --[a-zA-Z]*)
+                fatal "Unrecognized argument ${1:-}"
+                ;;
+            *)
+                POSARGS+=("${1:-}")
+                ;;
+        esac
+        shift
+    done
+    unset _param
+}
+
+main "$@"

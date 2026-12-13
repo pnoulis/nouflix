@@ -47,7 +47,7 @@ describe("api", () => {
   before(async () => {
     const apiEntry = new URL("../src/api/api.js", import.meta.url);
     server = spawn(process.execPath, [apiEntry.pathname], {
-      env: { ...process.env, NOUFLIX_API_PORT: TEST_PORT },
+      env: { ...process.env, NOUFLIX_API_WS_PORT: TEST_PORT },
     });
 
     await new Promise<void>((resolve, reject) => {

@@ -13,8 +13,8 @@ import type { Language, SubtitleQuery } from "nouflix-common";
 
 const OPENSUBS_NAME: string =
   process.env.OPENSUBS_NAME || "opensubtitles.com";
-const OPENSUBS_API_URI: string =
-  process.env.OPENSUBS_API_URI || "https://api.opensubtitles.com";
+const OPENSUBS_HTTP_URI: string =
+  process.env.OPENSUBS_HTTP_URI || "https://api.opensubtitles.com";
 const OPENSUBS_API_KEY: string = process.env.OPENSUBS_API_KEY || "";
 const OPENSUBS_USER_AGENT: string =
   process.env.OPENSUBS_USER_AGENT || "nouflixdev v0.0.1";
@@ -28,7 +28,7 @@ export function buildSearchUrl<P extends string>(
   title?: string | null,
   params?: SearchParams<P>,
 ): URL {
-  const url = new URL("/api/v1/subtitles", OPENSUBS_API_URI);
+  const url = new URL("/api/v1/subtitles", OPENSUBS_HTTP_URI);
   let hasCriteria = false;
 
   if (title?.trim()) {

@@ -31,33 +31,12 @@ ESLINT                = $(NODE_MODULES)/.bin/eslint
 ESLINT_FLAGS          = --config $(SRCDIR_TOP)/eslint.config.mjs --max-warnings=0 --no-warn-ignored
 
 # Videoclub configuration options
-export MODE                    = __MODE__
-export NODE_ENV                = __NODE_ENV__
-export TMDB_API_KEY            = __TMDB_API_KEY__
-
-# Videoclub HTTP service
-export VIDEOCLUB_HTTP_URI      = __VIDEOCLUB_HTTP_URI__
-export VIDEOCLUB_HTTP_SCHEME   = __VIDEOCLUB_HTTP_SCHEME__
-export VIDEOCLUB_HTTP_ORIGIN   = __VIDEOCLUB_HTTP_ORIGIN__
-export VIDEOCLUB_HTTP_HOST     = __VIDEOCLUB_HTTP_HOST__
-export VIDEOCLUB_HTTP_PORT     = __VIDEOCLUB_HTTP_PORT__
-export VIDEOCLUB_HTTP_USERNAME = __VIDEOCLUB_HTTP_USERNAME__
-export VIDEOCLUB_HTTP_PASSWORD = __VIDEOCLUB_HTTP_PASSWORD__
-export VIDEOCLUB_HTTP_PATH     = __VIDEOCLUB_HTTP_PATH__
-export VIDEOCLUB_HTTP_QUERY    = __VIDEOCLUB_HTTP_QUERY__
-export VIDEOCLUB_HTTP_FRAGMENT = __VIDEOCLUB_HTTP_FRAGMENT__
-
-# Nouflix API WebSocket service
-export NOUFLIX_API_WS_URI      = __NOUFLIX_API_WS_URI__
-export NOUFLIX_API_WS_SCHEME   = __NOUFLIX_API_WS_SCHEME__
-export NOUFLIX_API_WS_ORIGIN   = __NOUFLIX_API_WS_ORIGIN__
-export NOUFLIX_API_WS_HOST     = __NOUFLIX_API_WS_HOST__
-export NOUFLIX_API_WS_PORT     = __NOUFLIX_API_WS_PORT__
-export NOUFLIX_API_WS_USERNAME = __NOUFLIX_API_WS_USERNAME__
-export NOUFLIX_API_WS_PASSWORD = __NOUFLIX_API_WS_PASSWORD__
-export NOUFLIX_API_WS_PATH     = __NOUFLIX_API_WS_PATH__
-export NOUFLIX_API_WS_QUERY    = __NOUFLIX_API_WS_QUERY__
-export NOUFLIX_API_WS_FRAGMENT = __NOUFLIX_API_WS_FRAGMENT__
+export MODE                = __MODE__
+export NODE_ENV            = __NODE_ENV__
+export VIDEOCLUB_HTTP_HOST = __VIDEOCLUB_HTTP_HOST__
+export VIDEOCLUB_HTTP_PORT = __VIDEOCLUB_HTTP_PORT__
+export NOUFLIX_API_WS_URI  = __NOUFLIX_API_WS_URI__
+export TMDB_API_KEY        = __TMDB_API_KEY__
 
 .PHONY: all install build dev check test format format-all lint lint-all clean distclean
 all: build

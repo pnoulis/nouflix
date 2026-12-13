@@ -1,3 +1,4 @@
+import typia from "typia";
 import type { Language } from "./language.ts";
 
 export type DownloadProtocol = "unknown" | "usenet" | "torrent";
@@ -96,10 +97,44 @@ export type TorrentStatus = (typeof TorrentStatus)[keyof typeof TorrentStatus];
 
 export type TorrentProgress = {
   id: number;
+  name: string;
   status: TorrentStatus;
   percent_done: number;
   rate_download: number;
   eta: number;
+  total_size: number;
+};
+
+export type TorrentDownloadParams = {
+  magnetUrl?: string;
+  downloadUrl?: string;
+};
+
+export const validateTorrentDownloadParams: (
+  input: unknown,
+) => typia.IValidation<TorrentDownloadParams> =
+  typia.createValidate<TorrentDownloadParams>();
+
+export type TorrentDownloadResult = {
+  id: number;
+  name: string;
+  hash_string: string;
+  duplicate: boolean;
+};
+
+export type TorrentListFilter = "all" | "downloading" | "completed";
+
+export type TorrentListParams = {
+  filter?: TorrentListFilter;
+};
+
+export const validateTorrentListParams: (
+  input: unknown,
+) => typia.IValidation<TorrentListParams> =
+  typia.createValidate<TorrentListParams>();
+
+export type TorrentListResult = {
+  data: TorrentProgress[];
 };
 
 export function toPercent(ratio: number, decimals = 1): number {

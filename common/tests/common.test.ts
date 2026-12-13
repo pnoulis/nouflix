@@ -4,11 +4,15 @@ import {
   Language,
   buildMovieQuery,
   buildSubtitleQuery,
+  formatSpeed,
   isRedirectStatus,
   resolveResponseBody,
+  toPercent,
   validateMovieQuery,
   validateRpcRequest,
   validateSubtitleQuery,
+  validateTorrentDownloadParams,
+  validateTorrentListParams,
 } from "../build/src/index.js";
 
 describe("query builders", () => {
@@ -91,6 +95,55 @@ describe("typia validators", () => {
       id: 1,
     });
     assert.equal(missingMethod.success, false);
+  });
+
+  test("validateTorrentDownloadParams validates downloadUrl and magnetUrl", () => {
+    assert.equal(
+      validateTorrentDownloadParams({ magnetUrl: "magnet:?xt=urn:btih:abc" })
+        .success,
+      true,
+    );
+    assert.equal(
+      validateTorrentDownloadParams({ downloadUrl: "http://example/t.torrent" })
+        .success,
+      true,
+    );
+    assert.equal(validateTorrentDownloadParams({ magnetUrl: 123 }).success, false);
+    assert.equal(validateTorrentDownloadParams(null).success, false);
+  });
+
+  test("validateTorrentListParams validates filter enum", () => {
+    assert.equal(validateTorrentListParams({}).success, true);
+    assert.equal(validateTorrentListParams({ filter: "all" }).success, true);
+    assert.equal(
+      validateTorrentListParams({ filter: "downloading" }).success,
+      true,
+    );
+    assert.equal(
+      validateTorrentListParams({ filter: "completed" }).success,
+      true,
+    );
+    assert.equal(validateTorrentListParams({ filter: "paused" }).success, false);
+  });
+});
+
+describe("torrent normalization helpers", () => {
+  test("formatSpeed scales bytes per second cleanly", () => {
+    assert.deepEqual(formatSpeed(0), { speed: 0, unit: "B" });
+    assert.deepEqual(formatSpeed(-10), { speed: 0, unit: "B" });
+    assert.deepEqual(formatSpeed(512), { speed: 512, unit: "B" });
+    assert.deepEqual(formatSpeed(131072), { speed: 128, unit: "KB" });
+    assert.deepEqual(formatSpeed(2_621_440), { speed: 2.5, unit: "MB" });
+    assert.deepEqual(formatSpeed(1024 ** 3 * 1.5), { speed: 1.5, unit: "GB" });
+  });
+
+  test("toPercent converts 0..1 ratios to clamped percentages", () => {
+    assert.equal(toPercent(0), 0);
+    assert.equal(toPercent(-0.5), 0);
+    assert.equal(toPercent(0.4567), 45.7);
+    assert.equal(toPercent(0.4567, 0), 46);
+    assert.equal(toPercent(1), 100);
+    assert.equal(toPercent(1.5), 100);
   });
 });
 

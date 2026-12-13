@@ -1,4 +1,4 @@
-import type { RpcErrorResponse, RpcRequest, RpcResponse } from "nouflix-common";
+import type { RpcRequest, RpcResponse } from "nouflix-common";
 
 export type ConnectionStatus = "connecting" | "connected" | "offline";
 
@@ -267,9 +267,9 @@ export class NouflixRpcClient {
   }
 
   private handleMessage(raw: string): void {
-    let parsed: RpcResponse | RpcErrorResponse;
+    let parsed: RpcResponse;
     try {
-      parsed = JSON.parse(raw) as RpcResponse | RpcErrorResponse;
+      parsed = JSON.parse(raw) as RpcResponse;
     } catch {
       return;
     }

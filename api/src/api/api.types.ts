@@ -5,9 +5,11 @@ import {
   type MsgId,
   type RouteMethod,
   type RpcRequest as Request,
-  type RpcResponse as Response,
-  type RpcErrorResponse as ErrorResponse,
+  type RpcResponseSuccess as Response,
+  type RpcResponseError,
 } from "nouflix-common";
+
+export type ErrorResponse = RpcResponseError<ErrCode>;
 
 export {
   ErrCode,
@@ -16,7 +18,6 @@ export {
   type RouteMethod,
   type Request,
   type Response,
-  type ErrorResponse,
 };
 
 export type Context<P = unknown> = {

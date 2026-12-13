@@ -4,11 +4,13 @@ export {
   ErrCode,
   ErrMsg,
   validateRpcRequest,
+  validateRpcResponse,
   type MsgId,
   type RouteMethod,
   type RpcRequest,
   type RpcResponse,
-  type RpcErrorResponse,
+  type RpcResponseSuccess,
+  type RpcResponseError,
 } from "./rpc.ts";
 
 export {

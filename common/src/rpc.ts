@@ -15,6 +15,7 @@ export const ErrMsg = {
   ERR_INVALID_REQUEST: "ERR_INVALID_REQUEST",
   ERR_NOT_FOUND: "ERR_NOT_FOUND",
   ERR_INVALID_PARAMS: "ERR_INVALID_PARAMS",
+  ERR_INVALID_RESPONSE: "ERR_INVALID_RESPONSE",
 } as const;
 
 export type ErrMsg = (typeof ErrMsg)[keyof typeof ErrMsg];
@@ -30,22 +31,30 @@ export type RpcRequest<M extends RouteMethod = RouteMethod, P = unknown> = {
   params?: P;
 };
 
-export type RpcResponse<R = unknown> = {
+export type RpcResponseSuccess<R = unknown> = {
   jsonrpc: "2.0";
   id?: MsgId | undefined;
   result: R;
 };
 
-export type RpcErrorResponse = {
+export type RpcResponseError<C extends number = number> = {
   jsonrpc: "2.0";
   id?: MsgId | undefined;
   error: {
-    code: ErrCode;
+    code: C;
     message: string;
     data?: unknown;
   };
 };
 
+export type RpcResponse<R = unknown, C extends number = number> =
+  | RpcResponseSuccess<R>
+  | RpcResponseError<C>;
+
 export const validateRpcRequest: (
   input: unknown,
 ) => typia.IValidation<RpcRequest> = typia.createValidate<RpcRequest>();
+
+export const validateRpcResponse: (
+  input: unknown,
+) => typia.IValidation<RpcResponse> = typia.createValidate<RpcResponse>();

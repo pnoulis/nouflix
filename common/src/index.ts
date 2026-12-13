@@ -19,14 +19,31 @@ export {
   type MovieQuery,
 } from "./movie.ts";
 
-export type {
-  DownloadProtocol,
-  IndexerCategory,
-  Torrent,
-  TorrentSearchResponse,
-  TorrentSearchResult,
-  DownloadSelectionParams,
+export {
+  TorrentStatus,
+  formatSpeed,
+  toPercent,
+  type SpeedUnit,
+  type FormattedSpeed,
+  type TorrentProgress,
+  type DownloadProtocol,
+  type IndexerCategory,
+  type Torrent,
+  type TorrentSearchResponse,
+  type TorrentSearchResult,
+  type DownloadSelectionParams,
 } from "./torrent.ts";
+
+export type {
+  SubscriptionResult,
+  ApiRoutes,
+  ApiNotifications,
+  ApiMethod,
+  ApiNotificationMethod,
+  ApiRequest,
+  ApiResponse,
+  ApiNotification,
+} from "./api.ts";
 
 export {
   buildSubtitleQuery,

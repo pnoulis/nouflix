@@ -58,3 +58,52 @@ export type DownloadSelectionParams = {
   subtitleFileId?: number;
   subtitleLanguage?: Language;
 };
+
+const SPEED_UNITS = ["B", "KB", "MB", "GB"] as const;
+export type SpeedUnit = (typeof SPEED_UNITS)[number];
+
+export type FormattedSpeed = {
+  speed: number;
+  unit: SpeedUnit;
+};
+
+export function formatSpeed(bytesPerSec: number): FormattedSpeed {
+  if (bytesPerSec <= 0) return { speed: 0, unit: SPEED_UNITS[0] };
+
+  let value = bytesPerSec;
+  let unitIndex = 0;
+
+  while (value >= 1024 && unitIndex < SPEED_UNITS.length - 1) {
+    value /= 1024;
+    unitIndex++;
+  }
+
+  const speed =
+    unitIndex === 0 ? Math.round(value) : Math.round(value * 10) / 10;
+  return { speed, unit: SPEED_UNITS[unitIndex]! };
+}
+
+export const TorrentStatus = {
+  Stopped: 0,
+  QueuedForVerification: 1,
+  Verifying: 2,
+  QueuedForDownload: 3,
+  Downloading: 4,
+  QueuedForSeeding: 5,
+  Seeding: 6,
+} as const;
+export type TorrentStatus = (typeof TorrentStatus)[keyof typeof TorrentStatus];
+
+export type TorrentProgress = {
+  id: number;
+  status: TorrentStatus;
+  percent_done: number;
+  rate_download: number;
+  eta: number;
+};
+
+export function toPercent(ratio: number, decimals = 1): number {
+  const clamped = Math.min(Math.max(ratio, 0), 1);
+  const factor = 10 ** decimals;
+  return Math.round(clamped * 100 * factor) / factor;
+}

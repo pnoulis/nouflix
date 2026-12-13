@@ -3,7 +3,11 @@ import { copyFile, mkdir } from "node:fs/promises";
 import path from "node:path";
 
 const isServe = process.argv.includes("--serve");
-const outDir = "build";
+const mode = process.env.MODE || "development";
+const nodeEnv = process.env.NODE_ENV || mode;
+const isProd = mode === "production";
+const srcDirTop = process.env.SRCDIR_TOP || ".";
+const outDir = process.env.BUILDIR || "build";
 
 /** @type {import("esbuild").Plugin} */
 const copyHtmlPlugin = {
@@ -12,29 +16,35 @@ const copyHtmlPlugin = {
     build.onEnd(async (result) => {
       if (result.errors.length > 0) return;
       await mkdir(outDir, { recursive: true });
-      await copyFile("index.html", path.join(outDir, "index.html"));
+      await copyFile(
+        path.join(srcDirTop, "index.html"),
+        path.join(outDir, "index.html"),
+      );
     });
   },
 };
 
 /** @type {import("esbuild").BuildOptions} */
 const buildOptions = {
-  entryPoints: ["src/main.tsx"],
+  entryPoints: [path.join(srcDirTop, "src/main.tsx")],
   outfile: path.join(outDir, "app.js"),
   bundle: true,
   platform: "browser",
   format: "esm",
   target: "esnext",
   jsx: "automatic",
-  sourcemap: isServe,
-  minify: !isServe,
-  tsconfig: "tsconfig.json",
+  sourcemap: !isProd || isServe,
+  minify: isProd && !isServe,
+  tsconfig: path.join(srcDirTop, "tsconfig.json"),
   logOverride: { "ignored-bare-import": "silent" },
   define: {
+    "process.env.NODE_ENV": JSON.stringify(nodeEnv),
     __TMDB_API_KEY__: JSON.stringify(
       process.env.TMDB_API_KEY || "FAKE_TMDB_API_KEY",
     ),
-    __NOUFLIX_WS_URL__: JSON.stringify(process.env.NOUFLIX_WS_URL || ""),
+    __NOUFLIX_WS_URL__: JSON.stringify(
+      process.env.NOUFLIX_API_WS_URI || process.env.NOUFLIX_WS_URL || "",
+    ),
   },
   plugins: [copyHtmlPlugin],
 };
@@ -42,8 +52,11 @@ const buildOptions = {
 if (isServe) {
   const ctx = await esbuild.context(buildOptions);
   await ctx.watch();
-  const host = process.env.VIDEOCLUB_HOST || "0.0.0.0";
-  const port = Number(process.env.VIDEOCLUB_PORT) || 3000;
+  const host =
+    process.env.VIDEOCLUB_HTTP_HOST || process.env.VIDEOCLUB_HOST || "0.0.0.0";
+  const port =
+    Number(process.env.VIDEOCLUB_HTTP_PORT || process.env.VIDEOCLUB_PORT) ||
+    3000;
   const server = await ctx.serve({ servedir: outDir, host, port });
   console.log(
     `Nouflix videoclub dev server listening on http://${host}:${server.port}`,

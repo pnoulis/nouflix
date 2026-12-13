@@ -56,18 +56,21 @@ guest: http://torrent-indexer:9696/
 - `api/` — Nouflix JSON-RPC WebSocket API & media manager (`nouflix-api`)
 - `videoclub/` — Nouflix movie discovery & request storefront (`nouflix-videoclub`)
 - `services/` — Dockerized supporting services (`prowlarr`, `transmission`, `torrent-tracker`)
-- `Makefile`, `pnpm-workspace.yaml`, & `compose.yaml` — Top-level orchestrator and pnpm workspace for building, testing, and running the stack
+- `scripts/` — Shared configure helper libraries (`configure-lib.sh`, `versions.sh`, `url.sh`)
+- `configure`, `Makefile.in`, `pnpm-workspace.yaml`, & `compose.yaml` — Top-level orchestrator and pnpm workspace for configuring, building, testing, and running the stack
 
 ## Development
 
-Install dependencies and build all subprojects from the repository root:
+Configure the workspace (runs subproject configures recursively, installs pnpm workspace dependencies, and generates all `Makefile`s from `Makefile.in`) and build:
 
 ```bash
-make install
+./configure
 make build
 ```
 
-Run the API and videoclub dev servers together (loads root `.env` if present):
+You can also configure a single subproject standalone (e.g. `cd videoclub && ./configure`). Pass `--prod` for production builds or `--env-file=FILE` to load a custom `.env` file (defaults to root `.env`).
+
+Run the API, common watcher, and videoclub dev servers together:
 
 ```bash
 make dev
@@ -79,12 +82,19 @@ Start supporting Docker services in testing mode:
 make up-test
 ```
 
-Run type-checks, linting, and tests across both subprojects:
+Run type-checks, linting, and tests across all subprojects:
 
 ```bash
 make check
 make lint-all
 make test
+```
+
+Clean build artifacts (`make clean`) or reset generated `Makefile`s and `node_modules` (`make distclean`):
+
+```bash
+make clean
+make distclean
 ```
 
 Stop Docker services:

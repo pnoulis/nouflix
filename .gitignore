@@ -1,3 +1,4 @@
+/Makefile
 /node_modules/
 /var/
 /.env

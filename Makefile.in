@@ -1,16 +1,27 @@
-#!/usr/bin/make
+#!/usr/bin/env make
 
-SHELL := /usr/bin/bash
-.SHELLFLAGS = -eu -o pipefail -c
-.DEFAULT_GOAL: all
+# Make configuration
+SHELL                 = __BASH__
+.SHELLFLAGS           = -eu -o pipefail -c
+.DEFAULT_GOAL         := all
 .DELETE_ON_ERROR:
 
-NODE_VERSION = 26.11.1
-NVM_BIN      = $(HOME)/.nvm/versions/node/v$(NODE_VERSION)/bin
-PNPM         = $(NVM_BIN)/pnpm
-SUBPROJECTS  = common api videoclub
-LOAD_ENV    = set -a; [[ -f .env ]] && source .env; set +a
-ARGS       ?=
+# Build environment
+export SRCDIR_TOP_ABS = __SRCDIR_TOP_ABS__
+export SRCDIR_TOP     = __SRCDIR_TOP__
+
+# Utilities
+NODE_VERSION          = __NODE_VERSION__
+NODE_VVERSION         = v$(NODE_VERSION)
+NVM_BIN               = __NVM_BIN__
+NODE                  = __NODE__
+PNPM                  = __PNPM__
+SUBPROJECTS           = common api videoclub
+ARGS                 ?=
+
+# Orchestrator configuration options
+export MODE           = __MODE__
+export NODE_ENV       = __NODE_ENV__
 
 .PHONY: all \
 	install install-common install-api install-videoclub \
@@ -22,13 +33,14 @@ ARGS       ?=
 	format format-common format-api format-videoclub \
 	format-all format-all-common format-all-api format-all-videoclub \
 	clean clean-common clean-api clean-videoclub \
+	distclean distclean-common distclean-api distclean-videoclub \
 	start-api dev-common dev-api dev-videoclub dev \
 	up up-test down
 
 all: build
 
 install:
-	$(PNPM) install
+	NODE_ENV=development $(PNPM) install
 install-common:
 	$(MAKE) -C common install
 install-api:
@@ -42,7 +54,7 @@ build-common:
 build-api: build-common
 	$(MAKE) -C api build
 build-videoclub: build-common
-	$(LOAD_ENV); $(MAKE) -C videoclub build
+	$(MAKE) -C videoclub build
 
 check: check-common check-api check-videoclub
 check-common:
@@ -56,9 +68,9 @@ test: test-common test-api test-videoclub
 test-common:
 	$(MAKE) -C common test
 test-api: build-common
-	$(LOAD_ENV); $(MAKE) -C api test
+	$(MAKE) -C api test
 test-videoclub: build-common
-	$(LOAD_ENV); $(MAKE) -C videoclub test
+	$(MAKE) -C videoclub test
 
 lint: lint-common lint-api lint-videoclub
 lint-common:
@@ -93,7 +105,6 @@ format-all-videoclub:
 	$(MAKE) -C videoclub format-all
 
 clean: clean-common clean-api clean-videoclub
-	rm -fr node_modules
 clean-common:
 	$(MAKE) -C common clean
 clean-api:
@@ -101,21 +112,30 @@ clean-api:
 clean-videoclub:
 	$(MAKE) -C videoclub clean
 
+distclean: distclean-common distclean-api distclean-videoclub
+	rm -fr node_modules
+	-rm -f Makefile
+distclean-common:
+	$(MAKE) -C common distclean
+distclean-api:
+	$(MAKE) -C api distclean
+distclean-videoclub:
+	$(MAKE) -C videoclub distclean
+
 start-api: build-common
-	$(LOAD_ENV); $(MAKE) -C api start
+	$(MAKE) -C api start
 
 dev-common:
 	$(MAKE) -C common dev
 
 dev-api: build-common
-	$(LOAD_ENV); $(MAKE) -C api dev
+	$(MAKE) -C api dev
 
 dev-videoclub: build-common
-	$(LOAD_ENV); $(MAKE) -C videoclub dev
+	$(MAKE) -C videoclub dev
 
 dev: build-common
-	@$(LOAD_ENV); \
-	set -m; \
+	@set -m; \
 	$(MAKE) -C common dev & pid_common=$$!; \
 	$(MAKE) -C api dev & pid_api=$$!; \
 	$(MAKE) -C videoclub dev & pid_videoclub=$$!; \

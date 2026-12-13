@@ -41,11 +41,11 @@ const buildOptions = {
 if (isServe) {
   const ctx = await esbuild.context(buildOptions);
   await ctx.watch();
-  const host = process.env.UI_HOST || "0.0.0.0";
-  const port = Number(process.env.UI_PORT) || 3000;
+  const host = process.env.VIDEOCLUB_HOST || "0.0.0.0";
+  const port = Number(process.env.VIDEOCLUB_PORT) || 3000;
   const server = await ctx.serve({ servedir: outDir, host, port });
   console.log(
-    `Nouflix UI dev server listening on http://${host}:${server.port}`,
+    `Nouflix videoclub dev server listening on http://${host}:${server.port}`,
   );
 } else {
   await esbuild.build(buildOptions);

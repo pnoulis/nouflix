@@ -1,6 +1,6 @@
 {
-  "name": "nouflix-ui",
-  "description": "Nouflix movie catalogue and download UI",
+  "name": "nouflix-videoclub",
+  "description": "Nouflix movie discovery and download storefront",
   "version": "0.0.1",
   "type": "module",
   "private": true,

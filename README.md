@@ -53,7 +53,7 @@ guest: http://torrent-indexer:9696/
 ## Project Structure
 
 - `api/` — Nouflix JSON-RPC WebSocket API & media manager (`nouflix-api`)
-- `ui/` — Nouflix movie discovery & request UI (`nouflix-ui`)
+- `videoclub/` — Nouflix movie discovery & request storefront (`nouflix-videoclub`)
 - `services/` — Dockerized supporting services (`prowlarr`, `transmission`, `torrent-tracker`)
 - `Makefile` & `compose.yaml` — Top-level orchestrator for building, testing, and running the stack
 
@@ -66,7 +66,7 @@ make install
 make build
 ```
 
-Run the API and UI dev servers together (loads root `.env` if present):
+Run the API and videoclub dev servers together (loads root `.env` if present):
 
 ```bash
 make dev

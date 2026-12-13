@@ -6,7 +6,7 @@ SHELL := /usr/bin/bash
 .DELETE_ON_ERROR:
 
 # Metadata
-export APPID			= nouflix-ui
+export APPID			= nouflix-videoclub
 
 # Build environment
 export SRCDIR_TOP	= .

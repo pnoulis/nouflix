@@ -56,7 +56,10 @@ export type {
 export {
   buildSubtitleQuery,
   validateSubtitleQuery,
+  validateSubtitleDownloadParams,
   type SubtitleQuery,
+  type SubtitleDownloadParams,
+  type SubtitleDownloadResult,
   type Uploader,
   type SubtitleFile,
   type FeatureDetails,

@@ -84,3 +84,22 @@ export type SubtitleSearchResponse = {
 export type SubtitleSearchResult = {
   data: SubtitleSearchResponse;
 };
+
+export type SubtitleDownloadParams = {
+  file_id: number;
+  imdbId?: string;
+  language?: Language;
+  file_name?: string;
+};
+
+export const validateSubtitleDownloadParams: (
+  input: unknown,
+) => typia.IValidation<SubtitleDownloadParams> =
+  typia.createValidate<SubtitleDownloadParams>();
+
+export type SubtitleDownloadResult = {
+  file_id: number;
+  file_name: string;
+  remaining?: number;
+  message?: string;
+};

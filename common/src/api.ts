@@ -1,6 +1,11 @@
 import type { MovieQuery } from "./movie.ts";
 import type { RpcRequest, RpcResponseSuccess } from "./rpc.ts";
-import type { SubtitleQuery, SubtitleSearchResult } from "./subtitle.ts";
+import type {
+  SubtitleDownloadParams,
+  SubtitleDownloadResult,
+  SubtitleQuery,
+  SubtitleSearchResult,
+} from "./subtitle.ts";
 import type {
   TorrentDownloadParams,
   TorrentDownloadResult,
@@ -35,6 +40,10 @@ export type ApiRoutes = {
   "subtitle.search": {
     params: SubtitleQuery;
     result: SubtitleSearchResult;
+  };
+  "subtitle.download": {
+    params: SubtitleDownloadParams;
+    result: SubtitleDownloadResult;
   };
   "torrent.subscribe": {
     params: undefined;

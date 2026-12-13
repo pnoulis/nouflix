@@ -111,6 +111,7 @@ export type TorrentProgress = {
 export type TorrentDownloadParams = {
   magnetUrl?: string;
   downloadUrl?: string;
+  imdbId?: string;
 };
 
 export const validateTorrentDownloadParams: (

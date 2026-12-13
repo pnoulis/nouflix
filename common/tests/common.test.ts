@@ -10,6 +10,7 @@ import {
   toPercent,
   validateMovieQuery,
   validateRpcRequest,
+  validateSubtitleDownloadParams,
   validateSubtitleQuery,
   validateTorrentDownloadParams,
   validateTorrentListParams,
@@ -97,10 +98,12 @@ describe("typia validators", () => {
     assert.equal(missingMethod.success, false);
   });
 
-  test("validateTorrentDownloadParams validates downloadUrl and magnetUrl", () => {
+  test("validateTorrentDownloadParams validates downloadUrl, magnetUrl, and imdbId", () => {
     assert.equal(
-      validateTorrentDownloadParams({ magnetUrl: "magnet:?xt=urn:btih:abc" })
-        .success,
+      validateTorrentDownloadParams({
+        magnetUrl: "magnet:?xt=urn:btih:abc",
+        imdbId: "tt0099785",
+      }).success,
       true,
     );
     assert.equal(
@@ -110,6 +113,28 @@ describe("typia validators", () => {
     );
     assert.equal(validateTorrentDownloadParams({ magnetUrl: 123 }).success, false);
     assert.equal(validateTorrentDownloadParams(null).success, false);
+  });
+
+  test("validateSubtitleDownloadParams validates file_id and optional metadata", () => {
+    assert.equal(validateSubtitleDownloadParams({ file_id: 12345 }).success, true);
+    assert.equal(
+      validateSubtitleDownloadParams({
+        file_id: 12345,
+        imdbId: "tt0099785",
+        language: Language.en,
+        file_name: "Home.Alone.srt",
+      }).success,
+      true,
+    );
+    assert.equal(validateSubtitleDownloadParams({}).success, false);
+    assert.equal(
+      validateSubtitleDownloadParams({ file_id: "12345" }).success,
+      false,
+    );
+    assert.equal(
+      validateSubtitleDownloadParams({ file_id: 1, language: "fr" }).success,
+      false,
+    );
   });
 
   test("validateTorrentListParams validates filter enum", () => {

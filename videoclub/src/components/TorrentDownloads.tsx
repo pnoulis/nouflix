@@ -243,7 +243,7 @@ export function CompletedTab({ rpc, apiStatus }: DownloadsTabProps) {
                       <span className="tag-ok">{statusLabel}</span>
                       {streamStatus === "ready" && (
                         <a
-                          href={rpc.getHttpUrl(`/stream/${torrent.id}`)}
+                          href={rpc.getHttpUrl(`/watch/${torrent.id}`)}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="btn-primary btn-sm watch-link"

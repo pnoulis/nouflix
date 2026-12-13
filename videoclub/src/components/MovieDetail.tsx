@@ -5,6 +5,8 @@ import {
   buildMovieQuery,
   buildSubtitleQuery,
   type Subtitle,
+  type SubtitleDownloadParams,
+  type SubtitleDownloadResult,
   type SubtitleSearchResult,
   type Torrent,
   type TorrentDownloadParams,
@@ -54,7 +56,11 @@ export function MovieDetail({ movie, rpc, onClose }: MovieDetailProps) {
   const [subtitles, setSubtitles] = useState<Subtitle[]>([]);
   const [subsLoading, setSubsLoading] = useState(true);
   const [subsError, setSubsError] = useState<string | null>(null);
+  const [selectedSubId, setSelectedSubId] = useState<string | null>(null);
   const [downloadState, setDownloadState] = useState<DownloadState>({
+    kind: "idle",
+  });
+  const [subDownloadState, setSubDownloadState] = useState<DownloadState>({
     kind: "idle",
   });
   const [copied, setCopied] = useState(false);
@@ -71,6 +77,7 @@ export function MovieDetail({ movie, rpc, onClose }: MovieDetailProps) {
     let cancelled = false;
     setDetails(null);
     setDownloadState({ kind: "idle" });
+    setSubDownloadState({ kind: "idle" });
     getMovieDetails(movie.id)
       .then((d) => !cancelled && setDetails(d))
       .catch(
@@ -121,6 +128,7 @@ export function MovieDetail({ movie, rpc, onClose }: MovieDetailProps) {
     let cancelled = false;
     setSubsLoading(true);
     setSubsError(null);
+    setSelectedSubId(null);
 
     rpc
       .call<SubtitleSearchResult>(
@@ -178,6 +186,13 @@ export function MovieDetail({ movie, rpc, onClose }: MovieDetailProps) {
     [sortedTorrents, selectedTorrentId],
   );
 
+  const selectedSubtitle = useMemo(
+    () => sortedSubtitles.find((s) => s.id === selectedSubId) ?? null,
+    [sortedSubtitles, selectedSubId],
+  );
+
+  const selectedSubFile = selectedSubtitle?.attributes.files[0] ?? null;
+
   async function handleDownload() {
     if (!selectedTorrent) return;
     setDownloadState({ kind: "submitting" });
@@ -189,6 +204,10 @@ export function MovieDetail({ movie, rpc, onClose }: MovieDetailProps) {
     }
     if (selectedTorrent.downloadUrl) {
       payload.downloadUrl = selectedTorrent.downloadUrl;
+    }
+    const imdbId = details?.imdbId ?? movie.imdbId;
+    if (imdbId) {
+      payload.imdbId = imdbId;
     }
 
     try {
@@ -215,6 +234,44 @@ export function MovieDetail({ movie, rpc, onClose }: MovieDetailProps) {
           message: err instanceof Error ? err.message : "Download failed",
         });
       }
+    }
+  }
+
+  async function handleDownloadSubtitle() {
+    if (!selectedSubtitle || !selectedSubFile) return;
+    setSubDownloadState({ kind: "submitting" });
+
+    const payload: SubtitleDownloadParams = {
+      file_id: selectedSubFile.file_id,
+      language: subLang,
+    };
+    const imdbId = details?.imdbId ?? movie.imdbId;
+    if (imdbId) {
+      payload.imdbId = imdbId;
+    }
+    if (selectedSubFile.file_name) {
+      payload.file_name = selectedSubFile.file_name;
+    }
+
+    try {
+      const res = await rpc.call<SubtitleDownloadResult>(
+        "subtitle.download",
+        payload,
+      );
+      const quotaNote =
+        typeof res.remaining === "number"
+          ? ` (${res.remaining} remaining today)`
+          : "";
+      setSubDownloadState({
+        kind: "ok",
+        message: `Subtitle saved: ${res.file_name}${quotaNote}`,
+      });
+    } catch (err: unknown) {
+      setSubDownloadState({
+        kind: "error",
+        message:
+          err instanceof Error ? err.message : "Subtitle download failed",
+      });
     }
   }
 
@@ -343,12 +400,21 @@ export function MovieDetail({ movie, rpc, onClose }: MovieDetailProps) {
             ) : (
               <div className="result-list">
                 {sortedSubtitles.slice(0, 30).map((s) => {
+                  const selected = s.id === selectedSubId;
                   const label =
                     s.attributes.release ||
                     s.attributes.files[0]?.file_name ||
                     s.id;
                   return (
-                    <div key={s.id} className="result-row result-row-static">
+                    <button
+                      key={s.id}
+                      type="button"
+                      className={`result-row ${selected ? "selected" : ""}`}
+                      onClick={() => {
+                        setSelectedSubId(selected ? null : s.id);
+                        setSubDownloadState({ kind: "idle" });
+                      }}
+                    >
                       <span className="row-title">{label}</span>
                       <span className="row-meta">
                         {s.attributes.from_trusted && (
@@ -357,7 +423,7 @@ export function MovieDetail({ movie, rpc, onClose }: MovieDetailProps) {
                         <span>↓ {s.attributes.download_count}</span>
                         <span>{s.attributes.language.toUpperCase()}</span>
                       </span>
-                    </div>
+                    </button>
                   );
                 })}
               </div>
@@ -367,25 +433,52 @@ export function MovieDetail({ movie, rpc, onClose }: MovieDetailProps) {
 
         <footer className="modal-footer">
           <div className="selection-summary">
-            {selectedTorrent ? (
+            {selectedTorrent || selectedSubtitle ? (
               <>
-                <strong>Torrent:</strong>{" "}
-                {selectedTorrent.title ?? selectedTorrent.fileName}
+                {selectedTorrent && (
+                  <>
+                    <strong>Torrent:</strong>{" "}
+                    {selectedTorrent.title ?? selectedTorrent.fileName}
+                  </>
+                )}
+                {selectedTorrent && selectedSubtitle && " · "}
+                {selectedSubtitle && (
+                  <>
+                    <strong>Sub:</strong>{" "}
+                    {selectedSubtitle.attributes.release ||
+                      selectedSubFile?.file_name ||
+                      subLang.toUpperCase()}
+                  </>
+                )}
               </>
             ) : (
-              <span>Select a torrent above to download.</span>
+              <span>Select a torrent or subtitle above to download.</span>
             )}
           </div>
-          <button
-            type="button"
-            className="btn-primary"
-            disabled={!selectedTorrent || downloadState.kind === "submitting"}
-            onClick={handleDownload}
-          >
-            {downloadState.kind === "submitting"
-              ? "Starting..."
-              : "Download Torrent"}
-          </button>
+          <div className="footer-actions">
+            <button
+              type="button"
+              className="btn-secondary"
+              disabled={
+                !selectedSubFile || subDownloadState.kind === "submitting"
+              }
+              onClick={handleDownloadSubtitle}
+            >
+              {subDownloadState.kind === "submitting"
+                ? "Downloading..."
+                : "Download Subtitle"}
+            </button>
+            <button
+              type="button"
+              className="btn-primary"
+              disabled={!selectedTorrent || downloadState.kind === "submitting"}
+              onClick={handleDownload}
+            >
+              {downloadState.kind === "submitting"
+                ? "Starting..."
+                : "Download Torrent"}
+            </button>
+          </div>
         </footer>
 
         {"message" in downloadState && (
@@ -405,6 +498,14 @@ export function MovieDetail({ movie, rpc, onClose }: MovieDetailProps) {
                 </button>
               </div>
             )}
+          </div>
+        )}
+
+        {"message" in subDownloadState && (
+          <div
+            className={`download-feedback feedback-${subDownloadState.kind}`}
+          >
+            <span>{subDownloadState.message}</span>
           </div>
         )}
       </div>

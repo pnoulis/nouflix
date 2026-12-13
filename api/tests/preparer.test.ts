@@ -180,8 +180,10 @@ describe("MediaPreparer", () => {
       const readyMedia = await preparer.getPlayableMedia(1);
       assert.deepEqual(readyMedia, {
         status: "ready",
+        title: "Ready Movie",
         filePath: mp4Path,
         mimeType: "video/mp4",
+        subtitleDirs: [],
       });
 
       releaseConvert();
@@ -206,6 +208,49 @@ describe("MediaPreparer", () => {
 
       // Original MKV untouched
       assert.equal(await fs.readFile(mkvPath, "utf8"), "fake-mkv-data");
+    } finally {
+      preparer.stop();
+      await fs.rm(tmpRoot, { recursive: true, force: true });
+    }
+  });
+
+  test("listSubtitles discovers .srt files in the torrent's imdbId folder", async () => {
+    const tmpRoot = await fs.mkdtemp(path.join(os.tmpdir(), "nouflix-subs-"));
+    const movieDir = path.join(tmpRoot, "complete", "tt0099785");
+    await fs.mkdir(movieDir, { recursive: true });
+
+    const mp4Path = path.join(movieDir, "Home.Alone.mp4");
+    await fs.writeFile(mp4Path, "mp4");
+    await fs.writeFile(path.join(movieDir, "Home.Alone.en.srt"), "1\n00:00:01,000 --> 00:00:02,000\nHi\n");
+    await fs.writeFile(path.join(movieDir, "Home.Alone.el.srt"), "1\n00:00:01,000 --> 00:00:02,000\nΓεια\n");
+
+    const torrents: TransmissionTorrentFiles[] = [
+      {
+        id: 10,
+        name: "Home Alone",
+        hash_string: "hashhome",
+        download_dir: "/downloads/complete/tt0099785",
+        percent_done: 1,
+        files: [{ name: "Home.Alone.mp4", length: 1000, bytes_completed: 1000 }],
+      },
+    ];
+
+    const preparer = new MediaPreparer({
+      downloadsDir: tmpRoot,
+      fetchTorrents: async () => torrents,
+      probe: async () => ({ videoCodec: "h264", audioCodec: "aac" }),
+    });
+
+    try {
+      const tracks = await preparer.listSubtitles(10);
+      assert.equal(tracks.length, 2);
+      assert.deepEqual(
+        tracks.map((t) => ({ fileName: t.fileName, lang: t.lang, label: t.label })),
+        [
+          { fileName: "Home.Alone.el.srt", lang: "el", label: "Greek" },
+          { fileName: "Home.Alone.en.srt", lang: "en", label: "English" },
+        ],
+      );
     } finally {
       preparer.stop();
       await fs.rm(tmpRoot, { recursive: true, force: true });

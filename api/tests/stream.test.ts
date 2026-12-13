@@ -5,8 +5,15 @@ import http from "node:http";
 import type { AddressInfo } from "node:net";
 import os from "node:os";
 import path from "node:path";
-import { createStreamHandler, parseRangeHeader } from "../src/api/stream.ts";
-import type { PlayableMediaResult } from "../src/media/preparer.ts";
+import {
+  createStreamHandler,
+  parseRangeHeader,
+  srtToVtt,
+} from "../src/api/stream.ts";
+import type {
+  PlayableMediaResult,
+  SubtitleTrack,
+} from "../src/media/preparer.ts";
 
 describe("parseRangeHeader", () => {
   test("parses explicit, open-ended, and suffix byte ranges", () => {
@@ -37,22 +44,55 @@ describe("parseRangeHeader", () => {
   });
 });
 
+describe("srtToVtt", () => {
+  test("converts SRT timestamps and CRLF/BOM to WebVTT", () => {
+    const srt = "\uFEFF1\r\n00:00:01,250 --> 00:00:03,500\r\nHello world\r\n";
+    assert.equal(
+      srtToVtt(srt),
+      "WEBVTT\n\n1\n00:00:01.250 --> 00:00:03.500\nHello world\n",
+    );
+  });
+});
+
 describe("createStreamHandler", () => {
-  test("serves full file, 206 partial ranges, HEAD, 416, 409, 404, and 405", async () => {
+  test("serves full file, 206 partial ranges, HEAD, /watch HTML, /subtitles VTT, and error codes", async () => {
     const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), "nouflix-stream-"));
     const videoFile = path.join(tmpDir, "clip.mp4");
+    const subFile = path.join(tmpDir, "clip.en.srt");
     const content = "0123456789abcdefghijklmnopqrstuvwxyz";
     await fs.writeFile(videoFile, content);
+    await fs.writeFile(
+      subFile,
+      "1\n00:00:01,000 --> 00:00:02,500\nHello captions!\n",
+    );
 
     const mediaById: Record<number, PlayableMediaResult> = {
-      1: { status: "ready", filePath: videoFile, mimeType: "video/mp4" },
+      1: {
+        status: "ready",
+        title: "Home Alone <1990>",
+        filePath: videoFile,
+        mimeType: "video/mp4",
+        subtitleDirs: [tmpDir],
+      },
       2: { status: "preparing" },
       3: { status: "unavailable" },
+    };
+
+    const tracksById: Record<number, SubtitleTrack[]> = {
+      1: [
+        {
+          fileName: "clip.en.srt",
+          filePath: subFile,
+          lang: "en",
+          label: "English",
+        },
+      ],
     };
 
     const handler = createStreamHandler({
       getPlayableMedia: async (id) =>
         mediaById[id] ?? { status: "not_found" },
+      listSubtitles: async (id) => tracksById[id] ?? [],
     });
 
     const server = http.createServer((req, res) => {
@@ -103,6 +143,28 @@ describe("createStreamHandler", () => {
       assert.equal((await fetch(`${base}/stream/3`)).status, 404);
       assert.equal((await fetch(`${base}/stream/999`)).status, 404);
       assert.equal((await fetch(`${base}/favicon.ico`)).status, 404);
+
+      // /watch/:id HTML player with escaped title and <track>
+      const watchRes = await fetch(`${base}/watch/1`);
+      assert.equal(watchRes.status, 200);
+      assert.match(watchRes.headers.get("content-type") ?? "", /text\/html/);
+      const html = await watchRes.text();
+      assert.ok(html.includes("Home Alone &lt;1990&gt;"));
+      assert.ok(html.includes('src="/stream/1"'));
+      assert.ok(html.includes('src="/subtitles/1/clip.en.srt"'));
+      assert.ok(html.includes('label="English"'));
+
+      // /subtitles/:id/:file converted to WebVTT
+      const subRes = await fetch(`${base}/subtitles/1/clip.en.srt`);
+      assert.equal(subRes.status, 200);
+      assert.match(subRes.headers.get("content-type") ?? "", /text\/vtt/);
+      assert.equal(
+        await subRes.text(),
+        "WEBVTT\n\n1\n00:00:01.000 --> 00:00:02.500\nHello captions!\n",
+      );
+
+      // Missing subtitle (404)
+      assert.equal((await fetch(`${base}/subtitles/1/missing.srt`)).status, 404);
 
       // Unsupported method (405)
       const postRes = await fetch(`${base}/stream/1`, { method: "POST" });

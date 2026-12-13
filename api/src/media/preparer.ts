@@ -43,18 +43,39 @@ export type MediaProbe = {
   audioCodec: string | null;
 };
 
+export type SubtitleTrack = {
+  fileName: string;
+  filePath: string;
+  lang: string;
+  label: string;
+};
+
 export type PlayableMediaResult =
-  | { status: "ready"; filePath: string; mimeType: string }
+  | {
+      status: "ready";
+      title: string;
+      filePath: string;
+      mimeType: string;
+      subtitleDirs: string[];
+    }
   | { status: "preparing" | "failed" | "unavailable" | "not_found" };
 
 type PreparedEntry =
-  | { status: "ready"; filePath: string; mimeType: string }
+  | {
+      status: "ready";
+      title: string;
+      filePath: string;
+      mimeType: string;
+      subtitleDirs: string[];
+    }
   | { status: "preparing" | "failed" | "unavailable" };
 
 type ConversionJob = {
   hash: string;
+  title: string;
   inputPath: string;
   outputPath: string;
+  subtitleDirs: string[];
   probe: MediaProbe;
 };
 
@@ -244,6 +265,22 @@ function sanitizeHash(hash: string): string {
   return hash.replace(/[^a-zA-Z0-9_-]/g, "");
 }
 
+const LANG_LABELS: Record<string, string> = {
+  en: "English",
+  el: "Greek",
+};
+
+export function inferSubtitleMeta(fileName: string): {
+  lang: string;
+  label: string;
+} {
+  const stem = fileName.replace(/\.(srt|vtt)$/i, "");
+  const match = /\.([a-z]{2,3})$/i.exec(stem);
+  const lang = match ? match[1]!.toLowerCase() : "und";
+  const label = LANG_LABELS[lang] ?? (lang !== "und" ? lang.toUpperCase() : stem);
+  return { lang, label };
+}
+
 export class MediaPreparer {
   private readonly downloadsDir: string;
   private readonly streamDir: string;
@@ -362,6 +399,76 @@ export class MediaPreparer {
     return this.entriesByHash.get(hash) ?? { status: "not_found" };
   }
 
+  async listSubtitles(torrentId: number): Promise<SubtitleTrack[]> {
+    const media = await this.getPlayableMedia(torrentId);
+    if (media.status !== "ready") return [];
+
+    const tracks: SubtitleTrack[] = [];
+    const seenNames = new Set<string>();
+
+    for (const dir of media.subtitleDirs) {
+      let entries: string[];
+      try {
+        entries = await fs.readdir(dir);
+      } catch {
+        continue;
+      }
+
+      for (const entry of entries.sort()) {
+        if (!/\.(srt|vtt)$/i.test(entry)) continue;
+        if (seenNames.has(entry)) continue;
+        seenNames.add(entry);
+
+        const { lang, label } = inferSubtitleMeta(entry);
+        tracks.push({
+          fileName: entry,
+          filePath: path.join(dir, entry),
+          lang,
+          label,
+        });
+      }
+    }
+
+    // Disambiguate labels when multiple subtitle files share a language
+    const labelCounts = new Map<string, number>();
+    for (const t of tracks) {
+      labelCounts.set(t.label, (labelCounts.get(t.label) ?? 0) + 1);
+    }
+    for (const t of tracks) {
+      if ((labelCounts.get(t.label) ?? 0) > 1) {
+        t.label = `${t.label} (${t.fileName})`;
+      }
+    }
+
+    return tracks;
+  }
+
+  private collectSubtitleDirs(downloadDir: string, inputPath: string): string[] {
+    const dirs: string[] = [];
+    const completeRoot = path.join(this.downloadsDir, "complete");
+
+    const addIfScoped = (dir: string) => {
+      const resolved = path.resolve(dir);
+      if (resolved === this.downloadsDir || resolved === completeRoot) return;
+      if (!resolved.startsWith(`${this.downloadsDir}${path.sep}`)) return;
+      if (!dirs.includes(resolved)) dirs.push(resolved);
+    };
+
+    try {
+      const torrentDir = resolveDownloadPath(
+        downloadDir,
+        "",
+        this.downloadsDir,
+        this.transmissionRoot,
+      );
+      addIfScoped(torrentDir);
+    } catch {
+      // Ignore unresolvable torrentDir
+    }
+    addIfScoped(path.dirname(inputPath));
+    return dirs;
+  }
+
   private async registerCompletedTorrent(
     torrent: TransmissionTorrentFiles,
   ): Promise<void> {
@@ -398,12 +505,19 @@ export class MediaPreparer {
       return;
     }
 
+    const subtitleDirs = this.collectSubtitleDirs(
+      torrent.download_dir,
+      inputPath,
+    );
+
     const cachedOutput = path.join(this.streamDir, `${hash}.mp4`);
     if (await fileExists(cachedOutput)) {
       this.entriesByHash.set(hash, {
         status: "ready",
+        title: torrent.name,
         filePath: cachedOutput,
         mimeType: "video/mp4",
+        subtitleDirs,
       });
       return;
     }
@@ -430,14 +544,23 @@ export class MediaPreparer {
     if (canDirectPlay(inputPath, probe)) {
       this.entriesByHash.set(hash, {
         status: "ready",
+        title: torrent.name,
         filePath: inputPath,
         mimeType: getMimeType(inputPath),
+        subtitleDirs,
       });
       return;
     }
 
     this.entriesByHash.set(hash, { status: "preparing" });
-    this.queue.push({ hash, inputPath, outputPath: cachedOutput, probe });
+    this.queue.push({
+      hash,
+      title: torrent.name,
+      inputPath,
+      outputPath: cachedOutput,
+      subtitleDirs,
+      probe,
+    });
     void this.drainQueue();
   }
 
@@ -463,8 +586,10 @@ export class MediaPreparer {
           await moveFile(tmpPath, job.outputPath);
           this.entriesByHash.set(job.hash, {
             status: "ready",
+            title: job.title,
             filePath: job.outputPath,
             mimeType: "video/mp4",
+            subtitleDirs: job.subtitleDirs,
           });
         } catch (err) {
           await fs.rm(tmpPath, { force: true }).catch(() => {});

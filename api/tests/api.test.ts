@@ -13,7 +13,10 @@ import type { SearchResponse as OpenSubsSearchResponse } from "../src/subtitles/
 import { Language } from "nouflix-common";
 import movies from "./data/movies.json" with { type: "json" };
 
-const TEST_PORT = process.env.NOUFLIX_API_TEST_PORT || "8081";
+const TEST_PORT = process.env.NOUFLIX_API_TEST_PORT;
+if (!TEST_PORT) {
+  throw new Error("Missing required environment variable NOUFLIX_API_TEST_PORT");
+}
 const NOUFLIX_API_URI = `ws://localhost:${TEST_PORT}`;
 
 function sendRequest<R = unknown>(

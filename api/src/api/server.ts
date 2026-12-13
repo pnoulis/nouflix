@@ -2,10 +2,14 @@ import http from "node:http";
 import { WebSocketServer } from "ws";
 
 export default (HOSTNAME?: string, PORT?: number) => {
-  HOSTNAME ||= process.env.NOUFLIX_API_WS_HOST || "0.0.0.0";
-  if (!HOSTNAME) throw new Error("Missing required argument HOSTNAME");
-  PORT ||= parseInt(process.env.NOUFLIX_API_WS_PORT || "") || 8080;
-  if (!PORT) throw new Error("Missing required argument PORT");
+  HOSTNAME ||= process.env.NOUFLIX_API_WS_HOST;
+  if (!HOSTNAME) {
+    throw new Error("Missing required environment variable NOUFLIX_API_WS_HOST");
+  }
+  PORT ||= Number.parseInt(process.env.NOUFLIX_API_WS_PORT || "", 10);
+  if (!PORT) {
+    throw new Error("Missing required environment variable NOUFLIX_API_WS_PORT");
+  }
 
   const server = http.createServer();
   const wss = new WebSocketServer({ server });

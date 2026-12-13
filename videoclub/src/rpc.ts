@@ -1,8 +1,4 @@
-import type {
-  RpcErrorResponse,
-  RpcRequest,
-  RpcResponse,
-} from "nouflix-common";
+import type { RpcErrorResponse, RpcRequest, RpcResponse } from "nouflix-common";
 
 export type ConnectionStatus = "connecting" | "connected" | "offline";
 
@@ -47,11 +43,9 @@ export function getDefaultWsUrl(): string {
   const builtIn =
     typeof __NOUFLIX_WS_URL__ !== "undefined" ? __NOUFLIX_WS_URL__.trim() : "";
   if (builtIn) return builtIn;
-  if (typeof window !== "undefined" && window.location?.hostname) {
-    const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
-    return `${protocol}//${window.location.hostname}:8080`;
-  }
-  return "ws://localhost:8080";
+  throw new Error(
+    "Missing required Nouflix API WebSocket URI (NOUFLIX_API_WS_URI)",
+  );
 }
 
 export function saveWsUrl(url: string): void {

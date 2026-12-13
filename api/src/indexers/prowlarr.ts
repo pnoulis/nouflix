@@ -9,8 +9,10 @@ import {
 import { capitalize, type MovieQuery } from "nouflix-common";
 
 const PROWLARR_API_KEY: string = process.env.PROWLARR_API_KEY || "";
-const PROWLARR_HTTP_URI: string =
-  process.env.PROWLARR_HTTP_URI || "http://localhost:9696";
+if (!process.env.PROWLARR_HTTP_URI) {
+  throw new Error("Missing required environment variable PROWLARR_HTTP_URI");
+}
+const PROWLARR_HTTP_URI: string = process.env.PROWLARR_HTTP_URI;
 
 // https://wiki.servarr.com/en/prowlarr/search
 

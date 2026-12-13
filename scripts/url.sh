@@ -142,19 +142,19 @@ parse_uri() {
     fi
 }
 
-# Resolve a service URI following the <PREFIX>_URI / <PREFIX>_PORT convention.
-# If <PREFIX>_PORT is set, it overrides any port component in <PREFIX>_URI and
-# updates the reconstructed <PREFIX>_URI and <PREFIX>_ORIGIN accordingly.
+# Resolve a required service URI following the <PREFIX>_URI / <PREFIX>_PORT convention.
+# Aborts if <PREFIX>_URI is unset or empty. If <PREFIX>_PORT is set, it overrides
+# any port component in <PREFIX>_URI and updates the reconstructed <PREFIX>_URI
+# and <PREFIX>_ORIGIN accordingly.
 #
 # Sets:
 #   <PREFIX>_URI, <PREFIX>_SCHEME, <PREFIX>_ORIGIN, <PREFIX>_HOST,
 #   <PREFIX>_PORT, <PREFIX>_USERNAME, <PREFIX>_PASSWORD, <PREFIX>_PATH,
 #   <PREFIX>_QUERY, <PREFIX>_FRAGMENT
 #
-# Usage: resolve_service_uri <PREFIX> [default_uri]
+# Usage: resolve_service_uri <PREFIX>
 resolve_service_uri() {
     local prefix="$1"
-    local default_uri="${2:-}"
 
     if [[ ! "$prefix" =~ ^[A-Za-z_][A-Za-z0-9_]*$ ]]; then
         fatal "Invalid service URI prefix: ${prefix}"
@@ -162,24 +162,11 @@ resolve_service_uri() {
 
     local uri_var="${prefix}_URI"
     local port_var="${prefix}_PORT"
-    local raw_uri="${!uri_var:-$default_uri}"
+    local raw_uri="${!uri_var:-}"
     local port_override="${!port_var:-}"
 
     if [[ -z "$raw_uri" ]]; then
-        if [[ -n "$port_override" ]]; then
-            validate_port "$port_var" "$port_override"
-        fi
-        printf -v "${prefix}_URI" '%s' ""
-        printf -v "${prefix}_SCHEME" '%s' ""
-        printf -v "${prefix}_ORIGIN" '%s' ""
-        printf -v "${prefix}_HOST" '%s' ""
-        printf -v "${prefix}_PORT" '%s' "$port_override"
-        printf -v "${prefix}_USERNAME" '%s' ""
-        printf -v "${prefix}_PASSWORD" '%s' ""
-        printf -v "${prefix}_PATH" '%s' ""
-        printf -v "${prefix}_QUERY" '%s' ""
-        printf -v "${prefix}_FRAGMENT" '%s' ""
-        return 0
+        fatal "Missing required environment variable: ${uri_var}"
     fi
 
     parse_uri "$raw_uri" "$port_override"

@@ -13,8 +13,10 @@ import type { Language, SubtitleQuery } from "nouflix-common";
 
 const OPENSUBS_NAME: string =
   process.env.OPENSUBS_NAME || "opensubtitles.com";
-const OPENSUBS_HTTP_URI: string =
-  process.env.OPENSUBS_HTTP_URI || "https://api.opensubtitles.com";
+if (!process.env.OPENSUBS_HTTP_URI) {
+  throw new Error("Missing required environment variable OPENSUBS_HTTP_URI");
+}
+const OPENSUBS_HTTP_URI: string = process.env.OPENSUBS_HTTP_URI;
 const OPENSUBS_API_KEY: string = process.env.OPENSUBS_API_KEY || "";
 const OPENSUBS_USER_AGENT: string =
   process.env.OPENSUBS_USER_AGENT || "nouflixdev v0.0.1";

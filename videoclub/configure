@@ -108,8 +108,8 @@ resolve_config() {
             ;;
     esac
 
-    resolve_service_uri "VIDEOCLUB_HTTP" "http://0.0.0.0:3000"
-    resolve_service_uri "NOUFLIX_API_WS" ""
+    resolve_service_uri "VIDEOCLUB_HTTP"
+    resolve_service_uri "NOUFLIX_API_WS"
     tmdb_api_key="${TMDB_API_KEY:-}"
 }
 
@@ -150,12 +150,7 @@ print_summary() {
         tmdb_status="configured"
     fi
 
-    local ws_status="auto-detect"
-    if [[ -n "$NOUFLIX_API_WS_URI" ]]; then
-        ws_status="$(redact_uri "$NOUFLIX_API_WS_URI")"
-    fi
-
-    info "Generated Makefile (node=${NODE_VVERSION}, mode=${mode}, node_env=${node_env}, videoclub=$(redact_uri "$VIDEOCLUB_HTTP_URI"), ws=${ws_status}, tmdb=${tmdb_status})"
+    info "Generated Makefile (node=${NODE_VVERSION}, mode=${mode}, node_env=${node_env}, videoclub=$(redact_uri "$VIDEOCLUB_HTTP_URI"), ws=$(redact_uri "$NOUFLIX_API_WS_URI"), tmdb=${tmdb_status})"
 }
 
 cli_parse_argv() {

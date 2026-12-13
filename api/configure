@@ -108,10 +108,10 @@ resolve_config() {
             ;;
     esac
 
-    resolve_service_uri "NOUFLIX_API_WS" "ws://0.0.0.0:8080"
-    resolve_service_uri "OPENSUBS_HTTP" "https://api.opensubtitles.com"
-    resolve_service_uri "PROWLARR_HTTP" "http://localhost:9696"
-    resolve_service_uri "TRANSMISSION_HTTP" "http://localhost:9092/transmission/rpc"
+    resolve_service_uri "NOUFLIX_API_WS"
+    resolve_service_uri "OPENSUBS_HTTP"
+    resolve_service_uri "PROWLARR_HTTP"
+    resolve_service_uri "TRANSMISSION_HTTP"
 
     nouflix_api_test_port="${NOUFLIX_API_TEST_PORT:-8081}"
     validate_port "NOUFLIX_API_TEST_PORT" "$nouflix_api_test_port"

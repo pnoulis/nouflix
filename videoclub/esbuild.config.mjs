@@ -9,6 +9,11 @@ const isProd = mode === "production";
 const srcDirTop = process.env.SRCDIR_TOP || ".";
 const outDir = process.env.BUILDIR || "build";
 
+const nouflixApiWsUri = process.env.NOUFLIX_API_WS_URI;
+if (!nouflixApiWsUri) {
+  throw new Error("Missing required environment variable NOUFLIX_API_WS_URI");
+}
+
 /** @type {import("esbuild").Plugin} */
 const copyHtmlPlugin = {
   name: "copy-html",
@@ -42,9 +47,7 @@ const buildOptions = {
     __TMDB_API_KEY__: JSON.stringify(
       process.env.TMDB_API_KEY || "FAKE_TMDB_API_KEY",
     ),
-    __NOUFLIX_WS_URL__: JSON.stringify(
-      process.env.NOUFLIX_API_WS_URI || process.env.NOUFLIX_WS_URL || "",
-    ),
+    __NOUFLIX_WS_URL__: JSON.stringify(nouflixApiWsUri),
   },
   plugins: [copyHtmlPlugin],
 };
@@ -52,11 +55,18 @@ const buildOptions = {
 if (isServe) {
   const ctx = await esbuild.context(buildOptions);
   await ctx.watch();
-  const host =
-    process.env.VIDEOCLUB_HTTP_HOST || process.env.VIDEOCLUB_HOST || "0.0.0.0";
-  const port =
-    Number(process.env.VIDEOCLUB_HTTP_PORT || process.env.VIDEOCLUB_PORT) ||
-    3000;
+  const host = process.env.VIDEOCLUB_HTTP_HOST;
+  if (!host) {
+    throw new Error(
+      "Missing required environment variable VIDEOCLUB_HTTP_HOST",
+    );
+  }
+  const port = Number(process.env.VIDEOCLUB_HTTP_PORT);
+  if (!port) {
+    throw new Error(
+      "Missing required environment variable VIDEOCLUB_HTTP_PORT",
+    );
+  }
   const server = await ctx.serve({ servedir: outDir, host, port });
   console.log(
     `Nouflix videoclub dev server listening on http://${host}:${server.port}`,

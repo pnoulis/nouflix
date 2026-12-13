@@ -56,7 +56,7 @@ guest: http://torrent-indexer:9696/
 - `api/` — Nouflix JSON-RPC WebSocket API & media manager (`nouflix-api`)
 - `videoclub/` — Nouflix movie discovery & request storefront (`nouflix-videoclub`)
 - `services/` — Dockerized supporting services (`prowlarr`, `transmission`, `torrent-tracker`)
-- `Makefile` & `compose.yaml` — Top-level orchestrator for building, testing, and running the stack
+- `Makefile`, `pnpm-workspace.yaml`, & `compose.yaml` — Top-level orchestrator and pnpm workspace for building, testing, and running the stack
 
 ## Development
 

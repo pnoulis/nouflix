@@ -18,7 +18,7 @@ NODE_VERSION			= 26.11.1
 NODE_VVERSION			= v$(NODE_VERSION)
 NVM_BIN						= $(HOME)/.nvm/versions/node/$(NODE_VVERSION)/bin
 NODE_MODULES			= $(SRCDIR_TOP)/node_modules
-NPM								= $(NVM_BIN)/npm
+PNPM							= $(NVM_BIN)/pnpm
 NODE							= $(NVM_BIN)/node
 NODE_ENV_FLAGS		= --env-file-if-exists=../.env
 TSC								= $(NODE_MODULES)/.bin/tsc
@@ -31,7 +31,7 @@ ESLINT_FLAGS			= --config $(SRCDIR_TOP)/eslint.config.mjs --max-warnings=0 --no-
 all: build
 
 install:
-	$(NPM) install
+	$(PNPM) install
 
 build:
 	$(NODE) $(NODE_ENV_FLAGS) $(SRCDIR_TOP)/esbuild.config.mjs
@@ -79,5 +79,4 @@ lint:
 
 clean:
 	rm -fr node_modules
-	rm -fr package-lock.json
 	rm -fr $(BUILDIR)

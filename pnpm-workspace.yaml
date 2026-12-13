@@ -1,0 +1,10 @@
+packages:
+  - common
+  - api
+  - videoclub
+
+allowBuilds:
+  esbuild: true
+
+# ts-patch modifies typescript files in-place; avoid hardlinking from the global store
+packageImportMethod: clone-or-copy

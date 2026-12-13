@@ -5,7 +5,10 @@ SHELL := /usr/bin/bash
 .DEFAULT_GOAL: all
 .DELETE_ON_ERROR:
 
-SUBPROJECTS = common api videoclub
+NODE_VERSION = 26.11.1
+NVM_BIN      = $(HOME)/.nvm/versions/node/v$(NODE_VERSION)/bin
+PNPM         = $(NVM_BIN)/pnpm
+SUBPROJECTS  = common api videoclub
 LOAD_ENV    = set -a; [[ -f .env ]] && source .env; set +a
 ARGS       ?=
 
@@ -24,7 +27,8 @@ ARGS       ?=
 
 all: build
 
-install: install-common install-api install-videoclub
+install:
+	$(PNPM) install
 install-common:
 	$(MAKE) -C common install
 install-api:
@@ -89,6 +93,7 @@ format-all-videoclub:
 	$(MAKE) -C videoclub format-all
 
 clean: clean-common clean-api clean-videoclub
+	rm -fr node_modules
 clean-common:
 	$(MAKE) -C common clean
 clean-api:

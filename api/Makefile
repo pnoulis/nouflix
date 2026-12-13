@@ -19,8 +19,7 @@ NODE_VERSION			= 26.11.1
 NODE_VVERSION			= v$(NODE_VERSION)
 NVM_BIN						= $(HOME)/.nvm/versions/node/$(NODE_VVERSION)/bin
 NODE_MODULES			= $(SRCDIR_TOP)/node_modules
-NPM								= $(NVM_BIN)/npm
-NPX								= $(NVM_BIN)/npx --loglevel=warn
+PNPM							= $(NVM_BIN)/pnpm
 NODE							= $(NVM_BIN)/node
 NODE_ENV_FLAGS		= --env-file-if-exists=../.env
 TSC								= $(NODE_MODULES)/.bin/tsc
@@ -43,7 +42,7 @@ TEST_TSFILES_OUT  = $(patsubst $(SRCDIR_TOP)/tests/%.ts,$(BUILDIR)/tests/%.js,$(
 all: build
 
 install:
-	$(NPM) install
+	$(PNPM) install
 
 build: $(TSFILES_OUT)
 
@@ -98,5 +97,4 @@ lint:
 
 clean:
 	rm -fr node_modules
-	rm -fr package-lock.json
 	rm -fr $(BUILDIR)

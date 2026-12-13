@@ -36,7 +36,7 @@
     "typescript-eslint": "^8.75.0"
   },
   "dependencies": {
-    "nouflix-common": "file:../common",
+    "nouflix-common": "workspace:*",
     "typia": "^12.2.1",
     "ws": "^8.23.2"
   }

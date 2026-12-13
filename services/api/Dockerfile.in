@@ -1,5 +1,7 @@
 FROM node:__NODE_VERSION__-slim
 
+RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg && rm -rf /var/lib/apt/lists/*
+
 ENV NODE_ENV=__NODE_ENV__ \
     MODE=__MODE__ \
     NOUFLIX_API_WS_HOST=0.0.0.0 \

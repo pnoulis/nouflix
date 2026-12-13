@@ -29,6 +29,8 @@ NVM_BIN                    = __NVM_BIN__
 NODE_MODULES               = $(SRCDIR_TOP)/node_modules
 PNPM                       = __PNPM__
 NODE                       = __NODE__
+export FFMPEG_BIN          = __FFMPEG__
+export FFPROBE_BIN         = __FFPROBE__
 TSC                        = $(NODE_MODULES)/.bin/tsc
 PRETTIER                   = $(NODE_MODULES)/.bin/prettier
 PRETTIER_FLAGS             = --config $(SRCDIR_TOP)/prettier.config.mjs --write
@@ -49,6 +51,7 @@ export OPENSUBS_USER_AGENT     = __OPENSUBS_USER_AGENT__
 export PROWLARR_HTTP_URI       = __PROWLARR_HTTP_URI__
 export SECRET_PROWLARR_API_KEY = __SECRET_PROWLARR_API_KEY__
 export TRANSMISSION_HTTP_URI   = __TRANSMISSION_HTTP_URI__
+export DOWNLOADS_DIR           = $(SRCDIR_TOP_ABS)/../var/downloads
 
 # Build targets
 TSFILES_SRC                = $(shell find $(SRCDIR) -name '*.ts')

@@ -83,6 +83,9 @@ m4_ifelse(__MODE__, `production', `
       - PROWLARR_HTTP_URI=__API_PROWLARR_HTTP_URI__
       - SECRET_PROWLARR_API_KEY=__SECRET_PROWLARR_API_KEY__
       - TRANSMISSION_HTTP_URI=__API_TRANSMISSION_HTTP_URI__
+      - DOWNLOADS_DIR=/downloads
+    volumes:
+      - ./var/downloads:/downloads
     ports:
       - __NOUFLIX_API_WS_PORT__:8080
     depends_on:

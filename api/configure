@@ -6,6 +6,7 @@ M4_VERSION="1.4.*"
 NODE_VERSION="26.11.1"
 NODE_VVERSION="v${NODE_VERSION}"
 PNPM_VERSION="12.*"
+FFMPEG_VERSION="7.*"
 
 # User options
 mode=""
@@ -93,6 +94,12 @@ resolve_toolchain() {
         require_command "pnpm" "$PNPM_VERSION"
     fi
     pnpm_bin="$CHECK_CMD_PATH"
+
+    require_command "ffmpeg" "$FFMPEG_VERSION"
+    ffmpeg_bin="$CHECK_CMD_PATH"
+
+    require_command "ffprobe" "$FFMPEG_VERSION"
+    ffprobe_bin="$CHECK_CMD_PATH"
 }
 
 resolve_config() {
@@ -145,6 +152,8 @@ build_m4_defs() {
         -D__NVM_BIN__="$nvm_bin"
         -D__NODE__="$node_bin"
         -D__PNPM__="$pnpm_bin"
+        -D__FFMPEG__="$ffmpeg_bin"
+        -D__FFPROBE__="$ffprobe_bin"
         -D__MODE__="$mode"
         -D__NODE_ENV__="$node_env"
         -D__NOUFLIX_API_TEST_PORT__="$nouflix_api_test_port"

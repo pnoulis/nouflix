@@ -1,11 +1,11 @@
 # Command discovery and semantic version matching helpers.
 # Sourced by scripts/configure-lib.sh; do not execute directly.
 
-# Extract the first semantic version (X.Y or X.Y.Z) from `<program> --version`.
+# Extract the first semantic version (X.Y or X.Y.Z) from `<program> --version` (or `-version`).
 get_command_version() {
     local program="$1"
     local output
-    output="$("$program" --version 2>&1)" || return 1
+    output="$("$program" --version 2>&1)" || output="$("$program" -version 2>&1)" || return 1
     if [[ "$output" =~ ([0-9]+\.[0-9]+(\.[0-9]+)?) ]]; then
         printf '%s\n' "${BASH_REMATCH[1]}"
         return 0

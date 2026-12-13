@@ -127,6 +127,64 @@ describe("downloadTorrent route", () => {
     }
   });
 
+  test("sets download_dir under /downloads/complete/<imdbId> when imdbId is provided", async () => {
+    const bodies: string[] = [];
+    const original = globalThis.fetch;
+
+    mock.method(
+      globalThis,
+      "fetch",
+      async (_input: string | URL | Request, init?: RequestInit) => {
+        if (typeof init?.body === "string") bodies.push(init.body);
+        return jsonResponse({
+          jsonrpc: "2.0",
+          id: 3,
+          result: {
+            torrent_added: {
+              id: 8,
+              name: "Home Alone",
+              hash_string: "def456",
+            },
+          },
+        });
+      },
+    );
+
+    try {
+      const magnet = "magnet:?xt=urn:btih:def456";
+      await downloadTorrent(makeCtx({ magnetUrl: magnet, imdbId: "TT0099785" }));
+
+      const reqBody = JSON.parse(bodies[0]!) as {
+        method: string;
+        params: Record<string, unknown>;
+      };
+      assert.equal(reqBody.method, "torrent_add");
+      assert.deepEqual(reqBody.params, {
+        filename: magnet,
+        download_dir: "/downloads/complete/tt0099785",
+      });
+    } finally {
+      globalThis.fetch = original;
+    }
+  });
+
+  test("rejects malformed imdbId values", async () => {
+    await assert.rejects(
+      () =>
+        downloadTorrent(
+          makeCtx({
+            magnetUrl: "magnet:?xt=urn:btih:abc",
+            imdbId: "../etc/passwd",
+          }),
+        ),
+      (err: unknown) => {
+        assert.ok(err instanceof ApiError);
+        assert.equal(err.code, ErrCode.InvalidParams);
+        return true;
+      },
+    );
+  });
+
   test("rejects when neither downloadUrl nor magnetUrl is provided", async () => {
     await assert.rejects(() => downloadTorrent(makeCtx({})), (err: unknown) => {
       assert.ok(err instanceof ApiError);

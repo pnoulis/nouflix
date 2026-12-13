@@ -8,6 +8,7 @@ import {
 import { searchTorrent } from "./routes/searchTorrent.ts";
 import { searchSubtitle } from "./routes/searchSubtitle.ts";
 import { downloadTorrent } from "./routes/downloadTorrent.ts";
+import { downloadSubtitle } from "./routes/downloadSubtitle.ts";
 import { listTorrents } from "./routes/listTorrents.ts";
 import {
   subscribeTorrentProgress,
@@ -32,6 +33,9 @@ export async function router(ctx: Context, next: Next) {
       break;
     case "subtitle.search":
       result = await searchSubtitle(ctx);
+      break;
+    case "subtitle.download":
+      result = await downloadSubtitle(ctx);
       break;
     case "torrent.subscribe":
       result = await subscribeTorrentProgress(ctx);

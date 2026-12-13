@@ -83,6 +83,7 @@ export async function sendRequest(
 
 export async function addTorrent(
   torrent: string | Uint8Array,
+  downloadDir?: string,
 ): Promise<AddTorrentResponse> {
   const payload: AddTorrentRequest = {};
 
@@ -92,6 +93,10 @@ export async function addTorrent(
     payload.filename = torrent;
   } else {
     throw new Error("Torrent must be either a magnet link or a torrent file");
+  }
+
+  if (downloadDir) {
+    payload.download_dir = downloadDir;
   }
 
   const res = await sendRequest("torrent_add", payload);

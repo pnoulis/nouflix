@@ -2,6 +2,7 @@ import * as esbuild from "esbuild";
 import UnpluginTypia from "@typia/unplugin/esbuild";
 
 const [input, output, tsconfig] = process.argv.slice(2);
+const isProd = (process.env.MODE || "development") === "production";
 
 if (!input || !output) {
   console.error("Usage: node esbuild.config.mjs <input> <output> <tsconfig>");
@@ -31,7 +32,7 @@ await esbuild.build({
   mainFields: ["module", "main"],
   format: "esm",
   target: "esnext",
-  sourcemap: false,
+  sourcemap: !isProd,
   tsconfig: tsconfig,
   plugins: [UnpluginTypia({ tsconfig }), rewriteRelativeTsImports],
 });

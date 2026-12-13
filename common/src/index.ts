@@ -27,6 +27,7 @@ export {
   validateTorrentListParams,
   type SpeedUnit,
   type FormattedSpeed,
+  type StreamStatus,
   type TorrentProgress,
   type TorrentDownloadParams,
   type TorrentDownloadResult,

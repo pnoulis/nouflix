@@ -95,6 +95,8 @@ export const TorrentStatus = {
 } as const;
 export type TorrentStatus = (typeof TorrentStatus)[keyof typeof TorrentStatus];
 
+export type StreamStatus = "ready" | "preparing" | "failed" | "unavailable";
+
 export type TorrentProgress = {
   id: number;
   name: string;
@@ -103,6 +105,7 @@ export type TorrentProgress = {
   rate_download: number;
   eta: number;
   total_size: number;
+  stream_status?: StreamStatus;
 };
 
 export type TorrentDownloadParams = {

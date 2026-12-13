@@ -9,6 +9,7 @@ import {
 import {
   NouflixRpcClient,
   RpcError,
+  getHttpBaseUrl,
   type ConnectionStatus,
   type WebSocketLike,
 } from "../src/rpc.ts";
@@ -232,6 +233,19 @@ describe("NouflixRpcClient", () => {
 
     // Malformed payloads should not throw
     socket.receive(null);
+    client.close();
+  });
+
+  test("derives HTTP stream URLs from ws:// and wss:// endpoints", () => {
+    assert.equal(getHttpBaseUrl("ws://localhost:8080/"), "http://localhost:8080");
+    assert.equal(
+      getHttpBaseUrl("wss://nouflix.example/ws/"),
+      "https://nouflix.example/ws",
+    );
+
+    const { client } = createTestClient();
+    assert.equal(client.getHttpUrl("/stream/42"), "http://test:8080/stream/42");
+    assert.equal(client.getHttpUrl("stream/42"), "http://test:8080/stream/42");
     client.close();
   });
 });

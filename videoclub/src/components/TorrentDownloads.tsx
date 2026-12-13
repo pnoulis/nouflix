@@ -156,29 +156,44 @@ export function CompletedTab({ rpc, apiStatus }: DownloadsTabProps) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const loadCompleted = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const res = await rpc.call<TorrentListResult>("torrent.list", {
-        filter: "completed",
-      });
-      setTorrents(Array.isArray(res?.data) ? res.data : []);
-    } catch (err: unknown) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : "Failed to load completed torrents",
-      );
-    } finally {
-      setLoading(false);
-    }
-  }, [rpc]);
+  const loadCompleted = useCallback(
+    async (silent = false) => {
+      if (!silent) setLoading(true);
+      setError(null);
+      try {
+        const res = await rpc.call<TorrentListResult>("torrent.list", {
+          filter: "completed",
+        });
+        setTorrents(Array.isArray(res?.data) ? res.data : []);
+      } catch (err: unknown) {
+        setError(
+          err instanceof Error
+            ? err.message
+            : "Failed to load completed torrents",
+        );
+      } finally {
+        if (!silent) setLoading(false);
+      }
+    },
+    [rpc],
+  );
 
   useEffect(() => {
     if (apiStatus !== "connected") return;
     void loadCompleted();
   }, [apiStatus, loadCompleted]);
+
+  const hasPreparing = torrents.some(
+    (t) => t.stream_status === "preparing" || t.stream_status === undefined,
+  );
+
+  useEffect(() => {
+    if (apiStatus !== "connected" || !hasPreparing) return;
+    const timer = setInterval(() => {
+      void loadCompleted(true);
+    }, 3000);
+    return () => clearInterval(timer);
+  }, [apiStatus, hasPreparing, loadCompleted]);
 
   return (
     <section className="downloads-panel" aria-label="Completed torrents">
@@ -217,13 +232,32 @@ export function CompletedTab({ rpc, apiStatus }: DownloadsTabProps) {
                 torrent.status === TorrentStatus.Seeding
                   ? "Seeding"
                   : "Completed";
+              const streamStatus = torrent.stream_status ?? "preparing";
               return (
                 <article key={torrent.id} className="download-card">
                   <div className="download-card-head">
                     <span className="download-title">
                       {torrent.name || `Torrent #${torrent.id}`}
                     </span>
-                    <span className="tag-ok">{statusLabel}</span>
+                    <div className="download-card-actions">
+                      <span className="tag-ok">{statusLabel}</span>
+                      {streamStatus === "ready" && (
+                        <a
+                          href={rpc.getHttpUrl(`/stream/${torrent.id}`)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="btn-primary btn-sm watch-link"
+                        >
+                          Watch
+                        </a>
+                      )}
+                      {streamStatus === "preparing" && (
+                        <span className="tag-preparing">Preparing...</span>
+                      )}
+                      {streamStatus === "failed" && (
+                        <span className="tag-err">Conversion failed</span>
+                      )}
+                    </div>
                   </div>
                   <div className="download-stats">
                     <span>

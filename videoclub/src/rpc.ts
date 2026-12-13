@@ -63,6 +63,13 @@ export function saveWsUrl(url: string): void {
   }
 }
 
+export function getHttpBaseUrl(wsUrl: string): string {
+  const parsed = new URL(wsUrl);
+  if (parsed.protocol === "wss:") parsed.protocol = "https:";
+  else if (parsed.protocol === "ws:") parsed.protocol = "http:";
+  return parsed.toString().replace(/\/+$/, "");
+}
+
 type PendingCall = {
   resolve: (value: unknown) => void;
   reject: (reason: Error) => void;
@@ -110,6 +117,12 @@ export class NouflixRpcClient {
 
   getUrl(): string {
     return this.url;
+  }
+
+  getHttpUrl(pathname: string): string {
+    const base = getHttpBaseUrl(this.url);
+    const normalizedPath = pathname.startsWith("/") ? pathname : `/${pathname}`;
+    return `${base}${normalizedPath}`;
   }
 
   getStatus(): ConnectionStatus {

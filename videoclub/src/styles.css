@@ -606,3 +606,34 @@ button:disabled {
   color: var(--text);
   font-weight: 600;
 }
+
+.download-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.watch-link {
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+}
+
+.tag-preparing,
+.tag-err {
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  border: 1px solid var(--border);
+  background: var(--bg);
+}
+
+.tag-preparing {
+  border-color: var(--warning);
+  color: var(--warning);
+}
+
+.tag-err {
+  border-color: var(--danger);
+  color: #fecaca;
+}

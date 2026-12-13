@@ -14,6 +14,7 @@ SUBPROJECTS=(common api videoclub)
 mode=""
 node_env=""
 skip_install=0
+skip_port_check=0
 env_file=""
 env_file_explicit=0
 
@@ -46,6 +47,10 @@ OPTIONS
     --skip-install
         Skip running pnpm install (e.g. when dependencies are already installed)
 
+    --skip-port-check
+        Skip verifying host port availability and bindability (e.g. when
+        re-running configure while Nouflix services are already running)
+
     --env-file=FILE
         Load configuration variables from FILE and forward it to all subprojects
         (default: .env alongside configure, if present). Variables already set
@@ -67,6 +72,7 @@ main() {
     configure_subprojects
     load_project_env "$srcdir_top_abs" "$project_root_abs"
     resolve_config
+    check_configured_ports
     install_dependencies
     build_m4_defs
     render_files
@@ -82,6 +88,9 @@ resolve_toolchain() {
 
     require_command "docker" "$DOCKER_VERSION"
     docker_bin="$CHECK_CMD_PATH"
+
+    require_command "id"
+    id_bin="$CHECK_CMD_PATH"
 
     local nvm_dir="${NVM_DIR:-$HOME/.nvm}"
     nvm_bin="${nvm_dir}/versions/node/${NODE_VVERSION}/bin"
@@ -138,10 +147,7 @@ resolve_config() {
             ;;
     esac
 
-    require_env "PUID"
-    validate_uint "PUID" "$PUID"
-    require_env "PGID"
-    validate_uint "PGID" "$PGID"
+    resolve_user_group_ids
     require_env "TZ"
 
     resolve_service_uri "PROWLARR_HTTP"
@@ -153,12 +159,54 @@ resolve_config() {
     require_env "TRANSMISSION_PEER_PORT"
     validate_port "TRANSMISSION_PEER_PORT" "$TRANSMISSION_PEER_PORT"
 
+    if [[ -n "${NOUFLIX_API_WS_URI:-}" ]]; then
+        resolve_service_uri "NOUFLIX_API_WS"
+    fi
+    if [[ -n "${VIDEOCLUB_HTTP_URI:-}" ]]; then
+        resolve_service_uri "VIDEOCLUB_HTTP"
+    fi
+
     if [[ "$mode" == "development" ]]; then
+        nouflix_api_test_port="${NOUFLIX_API_TEST_PORT:-8081}"
+        validate_port "NOUFLIX_API_TEST_PORT" "$nouflix_api_test_port"
+
         resolve_service_uri "TRANSMISSION_SEEDER_HTTP"
         require_env "TRANSMISSION_SEEDER_HTTP_PORT"
 
         resolve_service_uri "TORRENT_TRACKER_HTTP"
         require_env "TORRENT_TRACKER_HTTP_PORT"
+    fi
+}
+
+check_configured_ports() {
+    if (( skip_port_check )); then
+        info "Skipping port availability checks (--skip-port-check)"
+        return
+    fi
+
+    local -a port_specs=(
+        "${PROWLARR_HTTP_PORT}/tcp:PROWLARR_HTTP_PORT"
+        "${TRANSMISSION_HTTP_PORT}/tcp:TRANSMISSION_HTTP_PORT"
+        "${TRANSMISSION_PEER_PORT}/both:TRANSMISSION_PEER_PORT"
+    )
+
+    if [[ -n "${NOUFLIX_API_WS_PORT:-}" ]] && is_local_host "${NOUFLIX_API_WS_HOST:-}"; then
+        port_specs+=("${NOUFLIX_API_WS_PORT}/tcp:NOUFLIX_API_WS_PORT")
+    fi
+    if [[ -n "${VIDEOCLUB_HTTP_PORT:-}" ]] && is_local_host "${VIDEOCLUB_HTTP_HOST:-}"; then
+        port_specs+=("${VIDEOCLUB_HTTP_PORT}/tcp:VIDEOCLUB_HTTP_PORT")
+    fi
+
+    if [[ "$mode" == "development" ]]; then
+        port_specs+=(
+            "${nouflix_api_test_port}/tcp:NOUFLIX_API_TEST_PORT"
+            "${TRANSMISSION_SEEDER_HTTP_PORT}/tcp:TRANSMISSION_SEEDER_HTTP_PORT"
+            "${TORRENT_TRACKER_HTTP_PORT}/tcp:TORRENT_TRACKER_HTTP_PORT"
+        )
+    fi
+
+    if ! check_ports "${port_specs[@]}"; then
+        fatal "Port availability check failed. Stop conflicting services (e.g. 'make down'), update your .env ports, or pass --skip-port-check."
     fi
 }
 
@@ -217,7 +265,7 @@ print_summary() {
     if [[ "$mode" == "development" ]]; then
         docker_summary+=", seeder=:${TRANSMISSION_SEEDER_HTTP_PORT}, tracker=$(redact_uri "$TORRENT_TRACKER_HTTP_URI")"
     fi
-    info "Generated root Makefile, compose.yaml, and service Dockerfiles (node=${NODE_VVERSION}, mode=${mode}, node_env=${node_env}, subprojects=${SUBPROJECTS[*]}, ${docker_summary})"
+    info "Generated root Makefile, compose.yaml, and service Dockerfiles (node=${NODE_VVERSION}, mode=${mode}, node_env=${node_env}, uid=${PUID}, gid=${PGID}, subprojects=${SUBPROJECTS[*]}, ${docker_summary})"
 }
 
 cli_parse_argv() {
@@ -237,6 +285,9 @@ cli_parse_argv() {
                 ;;
             --skip-install)
                 skip_install=1
+                ;;
+            --skip-port-check)
+                skip_port_check=1
                 ;;
             --env-file | --env-file=*)
                 cli_parse_arg "$@" || shift $?

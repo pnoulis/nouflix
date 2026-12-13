@@ -1,6 +1,11 @@
 # Shared toolchain-agnostic helper library for Nouflix configure scripts.
 # Sourced by subproject and root configure scripts; do not execute directly.
 
+if [[ -n "${_CONFIGURE_LIB_LOADED:-}" ]]; then
+    return 0
+fi
+_CONFIGURE_LIB_LOADED=1
+
 # Colors for output
 RED='\033[0;31m'
 GREEN='\033[0;32m'
@@ -181,4 +186,8 @@ _configure_lib_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" 2>/dev/null && p
 source "${_configure_lib_dir}/versions.sh"
 # shellcheck source=./url.sh
 source "${_configure_lib_dir}/url.sh"
+# shellcheck source=./user-id.sh
+source "${_configure_lib_dir}/user-id.sh"
+# shellcheck source=./ports.sh
+source "${_configure_lib_dir}/ports.sh"
 unset _configure_lib_dir

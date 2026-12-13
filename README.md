@@ -56,7 +56,7 @@ guest: http://torrent-indexer:9696/
 - `api/` — Nouflix JSON-RPC WebSocket API & media manager (`nouflix-api`)
 - `videoclub/` — Nouflix movie discovery & request storefront (`nouflix-videoclub`)
 - `services/` — Dockerized supporting service templates (`prowlarr`, `transmission`, `torrent-tracker`)
-- `scripts/` — Shared configure helper libraries (`configure-lib.sh`, `versions.sh`, `url.sh`)
+- `scripts/` — Shared configure helpers and standalone scripts (`configure-lib.sh`, `versions.sh`, `url.sh`, `ports.sh`, `user-id.sh`)
 - `configure`, `Makefile.in`, `compose.yaml.in`, & `pnpm-workspace.yaml` — Top-level orchestrator and pnpm workspace for configuring, building, testing, and running the stack
 
 ## Development
@@ -68,7 +68,14 @@ Configure the workspace (runs subproject configures recursively, installs pnpm w
 make build
 ```
 
-You can also configure a single subproject standalone (e.g. `cd videoclub && ./configure`). Pass `--prod` for production builds (omitting dev/test Docker services from `compose.yaml`) or `--env-file=FILE` to load a custom `.env` file (defaults to root `.env`).
+You can also configure a single subproject standalone (e.g. `cd videoclub && ./configure`). Pass `--prod` for production builds (omitting dev/test Docker services from `compose.yaml`), `--skip-port-check` to bypass host port availability verification when services are already running, or `--env-file=FILE` to load a custom `.env` file (defaults to root `.env`). Container `PUID`/`PGID` values are detected automatically at configure time via `id -u` and `id -g`.
+
+The helper scripts can also be executed standalone:
+
+```bash
+./scripts/user-id.sh
+./scripts/ports.sh 8080/tcp:API 51414/both:TRANSMISSION_PEER
+```
 
 Run the API, common watcher, and videoclub dev servers together:
 

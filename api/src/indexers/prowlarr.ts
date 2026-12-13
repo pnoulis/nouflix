@@ -117,20 +117,12 @@ export async function resolveTorrent(torrentEntry: {
   downloadUrl?: string | null;
   magnetUrl?: string | null;
 }): Promise<string | Uint8Array> {
-  let torrent: string | Uint8Array = "";
+  const url = torrentEntry.downloadUrl || torrentEntry.magnetUrl;
+  if (!url) return "";
 
-  if (torrentEntry.downloadUrl) {
-    // 1. Try to resolve into a torrent file or magnet
-    torrent = await followTorrent(
-      new URL(PROWLARR_HTTP_URI),
-      new URL(torrentEntry.downloadUrl),
-    );
-  } else if (torrentEntry.magnetUrl) {
-    // 2. Fallback to magnet url
-    torrent = torrentEntry.magnetUrl;
-  }
+  if (url.startsWith("magnet:")) return url;
 
-  return torrent;
+  return followTorrent(new URL(PROWLARR_HTTP_URI), new URL(url));
 }
 
 async function followTorrent(

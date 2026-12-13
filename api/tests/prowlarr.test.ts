@@ -290,6 +290,29 @@ describe("resolveTorrent", () => {
     assert.equal(result, magnet);
   });
 
+  test("resolves HTTP proxy URLs passed in magnetUrl via followTorrent", async () => {
+    const magnet = "magnet:?xt=urn:btih:aaaaaaaaaaaaaaaa";
+    const mocked = mock.method(
+      globalThis,
+      "fetch",
+      async () =>
+        new Response(null, {
+          status: 302,
+          headers: { location: magnet },
+        }),
+    );
+
+    try {
+      const result = await resolveTorrent({
+        downloadUrl: null,
+        magnetUrl: "http://localhost:9696/1/download?link=abc",
+      });
+      assert.equal(result, magnet);
+    } finally {
+      mocked.mock.restore();
+    }
+  });
+
   test("throws on HTTP error or too many redirects", async () => {
     const mockedErr = mock.method(
       globalThis,

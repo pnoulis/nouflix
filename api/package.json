@@ -1,6 +1,6 @@
 {
-  "name": "nouflix",
-  "description": "Family streaming setup",
+  "name": "nouflix-api",
+  "description": "Nouflix media management API",
   "version": "0.0.1",
   "type": "module",
   "private": true,
@@ -9,7 +9,9 @@
   "scripts": {
     "build": "make build",
     "dev": "make dev",
+    "start": "make start",
     "check": "make check",
+    "test": "make test",
     "clean": "make clean",
     "lint": "make lint",
     "lint:all": "make lint-all",

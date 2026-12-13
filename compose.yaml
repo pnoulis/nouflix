@@ -46,7 +46,7 @@ services:
       - PGID=${PGID:-1000}
       - TZ=Europe/Athens
     volumes:
-      - ./tests/data:/downloads/complete:ro
+      - ./services/transmission/test-data:/downloads/complete:ro
       - ./services/transmission/seed-init.sh:/custom-cont-init.d/99-seed-torrents.sh:ro
     ports:
       - ${TORRENT_SEEDER_RPC_PORT:-9093}:9091

@@ -5,90 +5,101 @@ SHELL := /usr/bin/bash
 .DEFAULT_GOAL: all
 .DELETE_ON_ERROR:
 
-# Metadata
-export APPID			= nouflix
+SUBPROJECTS = api ui
+LOAD_ENV    = set -a; [[ -f .env ]] && source .env; set +a
+ARGS       ?=
 
-# Build environment
-export SRCDIR_TOP	= .
-export SRCDIR			= src
-export BUILDIR		= $(SRCDIR_TOP)/build
+.PHONY: all \
+	install install-api install-ui \
+	build build-api build-ui \
+	check check-api check-ui \
+	test test-api test-ui \
+	lint lint-api lint-ui \
+	lint-all lint-all-api lint-all-ui \
+	format format-api format-ui \
+	format-all format-all-api format-all-ui \
+	clean clean-api clean-ui \
+	start-api dev-api dev-ui dev \
+	up up-test down
 
-# Tools and configurations
-ECMA_VERSION			= es2026
-NODE_VERSION			= 26.11.1
-NODE_VVERSION			= v$(NODE_VERSION)
-NVM_BIN						= $(HOME)/.nvm/versions/node/$(NODE_VVERSION)/bin
-NODE_MODULES			= $(SRCDIR_TOP)/node_modules
-NPX								= $(NVM_BIN)/npx --loglevel=warn
-NODE							= $(NVM_BIN)/node
-TSC								= $(NODE_MODULES)/.bin/tsc
-TSC_FLAGS					= --project $(SRCDIR_TOP)/tsconfig.json
-TSX								= $(NODE) --experimental-strip-types --experimental-transform-types
-ESBUILD						= $(NODE_MODULES)/.bin/esbuild
-PRETTIER					= $(NODE_MODULES)/.bin/prettier
-PRETTIER_FLAGS		= --config $(SRCDIR_TOP)/prettier.config.mjs --write
-ESLINT						= $(NODE_MODULES)/.bin/eslint
-ESLINT_FLAGS			= --config $(SRCDIR_TOP)/eslint.config.mjs --max-warnings=0 --no-warn-ignored
-NODEMON						= $(NODE_MODULES)/.bin/nodemon
-
-# Build targets
-TSFILES_SRC				= $(shell find $(SRCDIR) -name '*.ts')
-TSFILES_OUT 			= $(patsubst $(SRCDIR)/%.ts,$(BUILDIR)/$(SRCDIR)/%.js,$(TSFILES_SRC))
-TEST_TSFILES_SRC  = $(shell find $(SRCDIR_TOP)/tests -name '*.ts')
-TEST_TSFILES_OUT  = $(patsubst $(SRCDIR_TOP)/tests/%.ts,$(BUILDIR)/tests/%.js,$(TEST_TSFILES_SRC))
-
-.PHONY: all build build-tests dev check format format-all lint lint-all
 all: build
 
-build: $(TSFILES_OUT)
+install: install-api install-ui
+install-api:
+	$(MAKE) -C api install
+install-ui:
+	$(MAKE) -C ui install
 
-$(BUILDIR)/$(SRCDIR)/%.js: $(SRCDIR)/%.ts $(SRCDIR_TOP)/esbuild.config.mjs
-	$(NODE) $(SRCDIR_TOP)/esbuild.config.mjs $< $@ $(SRCDIR_TOP)/tsconfig.json
+build: build-api build-ui
+build-api:
+	$(MAKE) -C api build
+build-ui:
+	$(LOAD_ENV); $(MAKE) -C ui build
 
-build-tests: build $(TEST_TSFILES_OUT)
-	cp -r $(SRCDIR_TOP)/tests/data $(BUILDIR)/tests/
+check: check-api check-ui
+check-api:
+	$(MAKE) -C api check
+check-ui:
+	$(MAKE) -C ui check
 
-$(BUILDIR)/tests/%.js: $(SRCDIR_TOP)/tests/%.ts $(SRCDIR_TOP)/esbuild.config.mjs
-	$(NODE) $(SRCDIR_TOP)/esbuild.config.mjs $< $@ $(SRCDIR_TOP)/tests/tsconfig.json
+test: test-api test-ui
+test-api:
+	$(LOAD_ENV); $(MAKE) -C api test
+test-ui:
+	$(LOAD_ENV); $(MAKE) -C ui test
+
+lint: lint-api lint-ui
+lint-api:
+	$(MAKE) -C api lint ARGS="$(ARGS)"
+lint-ui:
+	$(MAKE) -C ui lint ARGS="$(ARGS)"
+
+lint-all: lint-all-api lint-all-ui
+lint-all-api:
+	$(MAKE) -C api lint-all ARGS="$(ARGS)"
+lint-all-ui:
+	$(MAKE) -C ui lint-all ARGS="$(ARGS)"
+
+format: format-api format-ui
+format-api:
+	$(MAKE) -C api format
+format-ui:
+	$(MAKE) -C ui format
+
+format-all: format-all-api format-all-ui
+format-all-api:
+	$(MAKE) -C api format-all
+format-all-ui:
+	$(MAKE) -C ui format-all
+
+clean: clean-api clean-ui
+clean-api:
+	$(MAKE) -C api clean
+clean-ui:
+	$(MAKE) -C ui clean
+
+start-api:
+	$(LOAD_ENV); $(MAKE) -C api start
+
+dev-api:
+	$(LOAD_ENV); $(MAKE) -C api dev
+
+dev-ui:
+	$(LOAD_ENV); $(MAKE) -C ui dev
 
 dev:
-	$(NODEMON) --watch $(SRCDIR) -e ts,tsx,js,jsx,css --exec "make build"
+	@$(LOAD_ENV); \
+	set -m; \
+	$(MAKE) -C api dev & pid_api=$$!; \
+	$(MAKE) -C ui dev & pid_ui=$$!; \
+	trap 'kill -- -$$pid_api -$$pid_ui 2>/dev/null || kill $$pid_api $$pid_ui 2>/dev/null || true; wait' INT TERM; \
+	wait $$pid_api $$pid_ui
 
-test: build-tests
-	$(NODE) --test build/tests/*.test.js
+up:
+	docker compose up -d
 
-check:
-	$(TSC) --project $(SRCDIR_TOP)/tsconfig.json --noEmit
-	$(TSC) --project $(SRCDIR_TOP)/tests/tsconfig.json --noEmit
+up-test:
+	docker compose --profile test up -d
 
-format-all:
-	$(PRETTIER) $(PRETTIER_FLAGS) .
-
-format:
-	git diff --cached --name-only --diff-filter=d --relative | while read -r file; do \
-		case "$$file" in \
-			*.json|*.js|*.ts|*.tsx|*.jsx|*.html|*.css|*.mjs|*.cjs) \
-				if [[ -f "$$file" ]]; then \
-					$(PRETTIER) $(PRETTIER_FLAGS) "$$file"; \
-					git add "$$file"; \
-        fi \
-		esac; done
-
-# ARGS: --fix
-ARGS ?=
-lint-all:
-	$(ESLINT) $(ESLINT_FLAGS) $(ARGS) .
-
-lint:
-	git diff --cached --name-only --diff-filter=d --relative | while read -r file; do \
-		case "$$file" in \
-			*.js|*.ts|*.jsx|*.tsx|*.mjs|*.cjs|*.html|*.mts|*.cts) \
-				if [[ -f "$$file" ]]; then \
-					$(ESLINT) $(ESLINT_FLAGS) $(ARGS) "$$file"; \
-				fi \
-		esac; done
-
-clean:
-	rm -fr node_modules
-	rm -fr package-lock.json
-	rm -fr $(BUILDIR)
+down:
+	docker compose --profile test down

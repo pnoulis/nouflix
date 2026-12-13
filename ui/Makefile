@@ -18,6 +18,7 @@ NODE_VERSION			= 26.11.1
 NODE_VVERSION			= v$(NODE_VERSION)
 NVM_BIN						= $(HOME)/.nvm/versions/node/$(NODE_VVERSION)/bin
 NODE_MODULES			= $(SRCDIR_TOP)/node_modules
+NPM								= $(NVM_BIN)/npm
 NODE							= $(NVM_BIN)/node
 TSC								= $(NODE_MODULES)/.bin/tsc
 PRETTIER					= $(NODE_MODULES)/.bin/prettier
@@ -25,8 +26,11 @@ PRETTIER_FLAGS		= --config $(SRCDIR_TOP)/prettier.config.mjs --write
 ESLINT						= $(NODE_MODULES)/.bin/eslint
 ESLINT_FLAGS			= --config $(SRCDIR_TOP)/eslint.config.mjs --max-warnings=0 --no-warn-ignored
 
-.PHONY: all build dev check test format format-all lint lint-all clean
+.PHONY: all install build dev check test format format-all lint lint-all clean
 all: build
+
+install:
+	$(NPM) install
 
 build:
 	$(NODE) $(SRCDIR_TOP)/esbuild.config.mjs

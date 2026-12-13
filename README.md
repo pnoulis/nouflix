@@ -50,9 +50,44 @@ guest: http://torrent-tracker:6969/announce
 host: http://localhost:9696/
 guest: http://torrent-indexer:9696/
 
+## Project Structure
+
+- `api/` — Nouflix JSON-RPC WebSocket API & media manager (`nouflix-api`)
+- `ui/` — Nouflix movie discovery & request UI (`nouflix-ui`)
+- `services/` — Dockerized supporting services (`prowlarr`, `transmission`, `torrent-tracker`)
+- `Makefile` & `compose.yaml` — Top-level orchestrator for building, testing, and running the stack
+
 ## Development
-Start in testing mode:
+
+Install dependencies and build both subprojects from the repository root:
 
 ```bash
-docker compose --profile test up -d
+make install
+make build
+```
+
+Run the API and UI dev servers together (loads root `.env` if present):
+
+```bash
+make dev
+```
+
+Start supporting Docker services in testing mode:
+
+```bash
+make up-test
+```
+
+Run type-checks, linting, and tests across both subprojects:
+
+```bash
+make check
+make lint-all
+make test
+```
+
+Stop Docker services:
+
+```bash
+make down
 ```

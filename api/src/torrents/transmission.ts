@@ -12,8 +12,10 @@ import {
 import type {
   AddTorrentRequest,
   AddTorrentResponse,
+  GetTorrentFilesResponseSuccess,
   GetTorrentRequest,
   GetTorrentResponseSuccess,
+  TransmissionTorrentFiles,
 } from "./transmission.types.ts";
 
 assert(
@@ -118,4 +120,19 @@ export async function getTorrentsState(
   const res = await sendRequest("torrent_get", payload);
 
   return res.result as GetTorrentResponseSuccess;
+}
+
+export async function getTorrentsWithFiles(
+  ids?: number[],
+): Promise<TransmissionTorrentFiles[]> {
+  const payload: GetTorrentRequest = {
+    fields: ["id", "name", "hash_string", "download_dir", "percent_done", "files"],
+  };
+  if (ids !== undefined) {
+    payload.ids = ids;
+  }
+
+  const res = await sendRequest("torrent_get", payload);
+  const result = res.result as GetTorrentFilesResponseSuccess;
+  return Array.isArray(result?.torrents) ? result.torrents : [];
 }

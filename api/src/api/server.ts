@@ -1,7 +1,22 @@
-import http from "node:http";
+import http, {
+  type IncomingMessage,
+  type ServerResponse,
+} from "node:http";
 import { WebSocketServer } from "ws";
 
-export default (HOSTNAME?: string, PORT?: number) => {
+export type StartServerOptions = {
+  onRequest?: (
+    req: IncomingMessage,
+    res: ServerResponse,
+  ) => Promise<void> | void;
+  onShutdown?: () => void;
+};
+
+export default (
+  HOSTNAME?: string,
+  PORT?: number,
+  options?: StartServerOptions,
+) => {
   HOSTNAME ||= process.env.NOUFLIX_API_WS_HOST;
   if (!HOSTNAME) {
     throw new Error("Missing required environment variable NOUFLIX_API_WS_HOST");
@@ -11,7 +26,22 @@ export default (HOSTNAME?: string, PORT?: number) => {
     throw new Error("Missing required environment variable NOUFLIX_API_WS_PORT");
   }
 
-  const server = http.createServer();
+  const server = http.createServer((req, res) => {
+    if (!options?.onRequest) {
+      res.writeHead(404);
+      res.end("Not Found");
+      return;
+    }
+    Promise.resolve(options.onRequest(req, res)).catch((err) => {
+      console.error("Unhandled HTTP request error:", err);
+      if (!res.headersSent) {
+        res.writeHead(500);
+        res.end("Internal Server Error");
+      } else {
+        res.destroy();
+      }
+    });
+  });
   const wss = new WebSocketServer({ server });
 
   wss.on("connection", (ws) => {
@@ -39,6 +69,7 @@ export default (HOSTNAME?: string, PORT?: number) => {
 
   ["SIGTERM", "SIGINT"].forEach((signal) =>
     process.on(signal, () => {
+      options?.onShutdown?.();
       for (const client of wss.clients) client.terminate();
       wss.close(() => {
         server.closeAllConnections();

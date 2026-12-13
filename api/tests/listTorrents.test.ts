@@ -54,7 +54,7 @@ const sampleTorrents = [
 ];
 
 describe("listTorrents route", () => {
-  test("returns completed, downloading, or all torrents based on filter", async () => {
+  test("returns completed, downloading, or all torrents with stream_status", async () => {
     const original = globalThis.fetch;
     mock.method(globalThis, "fetch", async () =>
       jsonResponse({
@@ -64,19 +64,45 @@ describe("listTorrents route", () => {
       }),
     );
 
+    const statusById: Record<number, "ready" | "preparing" | undefined> = {
+      2: "ready",
+      3: undefined,
+    };
+    let syncCalls = 0;
+    const stubPreparer = {
+      getStatus: (id: number) => statusById[id],
+      syncCompleted: async () => {
+        syncCalls++;
+      },
+    };
+
     try {
-      const completed = await listTorrents(makeCtx({ filter: "completed" }));
+      const completed = await listTorrents(
+        makeCtx({ filter: "completed" }),
+        stubPreparer,
+      );
       assert.deepEqual(completed, {
-        data: [sampleTorrents[1], sampleTorrents[2]],
+        data: [
+          { ...sampleTorrents[1]!, stream_status: "ready" },
+          { ...sampleTorrents[2]!, stream_status: "preparing" },
+        ],
       });
+      assert.equal(syncCalls, 1);
 
       const downloading = await listTorrents(
         makeCtx({ filter: "downloading" }),
+        stubPreparer,
       );
       assert.deepEqual(downloading, { data: [sampleTorrents[0]] });
 
-      const all = await listTorrents(makeCtx());
-      assert.deepEqual(all, { data: sampleTorrents });
+      const all = await listTorrents(makeCtx(), stubPreparer);
+      assert.deepEqual(all, {
+        data: [
+          sampleTorrents[0]!,
+          { ...sampleTorrents[1]!, stream_status: "ready" },
+          { ...sampleTorrents[2]!, stream_status: "preparing" },
+        ],
+      });
     } finally {
       globalThis.fetch = original;
     }

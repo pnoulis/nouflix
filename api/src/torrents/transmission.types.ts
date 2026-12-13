@@ -38,3 +38,22 @@ export type GetTorrentRequest = {
 export type GetTorrentResponseSuccess = {
   torrents: TransmissionTorrent[];
 };
+
+export type TransmissionTorrentFile = {
+  name: string;
+  length: number;
+  bytes_completed: number;
+};
+
+export type TransmissionTorrentFiles = {
+  id: number;
+  name: string;
+  hash_string: string;
+  download_dir: string;
+  percent_done: number;
+  files: TransmissionTorrentFile[];
+};
+
+export type GetTorrentFilesResponseSuccess = {
+  torrents: TransmissionTorrentFiles[];
+};

@@ -11,8 +11,14 @@ import {
   ApiError,
   ErrCode,
 } from "./api.types.ts";
+import { createStreamHandler } from "./stream.ts";
+import { mediaPreparer } from "../media/preparer.ts";
 
-const { wss } = startServer();
+const { wss } = startServer(undefined, undefined, {
+  onRequest: createStreamHandler(mediaPreparer),
+  onShutdown: () => mediaPreparer.stop(),
+});
+mediaPreparer.start();
 const runner = compose([router]);
 
 wss.on("connection", (ws: WebSocket) => {

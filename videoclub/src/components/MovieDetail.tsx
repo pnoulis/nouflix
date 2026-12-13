@@ -4,10 +4,11 @@ import {
   Language,
   buildMovieQuery,
   buildSubtitleQuery,
-  type DownloadSelectionParams,
   type Subtitle,
   type SubtitleSearchResult,
   type Torrent,
+  type TorrentDownloadParams,
+  type TorrentDownloadResult,
   type TorrentSearchResult,
 } from "nouflix-common";
 import { RpcError, type NouflixRpcClient } from "../rpc.ts";
@@ -36,8 +37,8 @@ function formatBytes(bytes: number): string {
     : `${(bytes / 1024 ** 2).toFixed(0)} MB`;
 }
 
-const torrentKey = (t: Torrent, idx: number) =>
-  t.guid ?? t.infoHash ?? `${t.id}-${idx}`;
+const torrentKey = (t: Torrent) =>
+  t.guid ?? t.infoHash ?? t.downloadUrl ?? t.magnetUrl ?? String(t.id);
 
 export function MovieDetail({ movie, rpc, onClose }: MovieDetailProps) {
   const [details, setDetails] = useState<CatalogueMovieDetail | null>(null);
@@ -53,7 +54,6 @@ export function MovieDetail({ movie, rpc, onClose }: MovieDetailProps) {
   const [subtitles, setSubtitles] = useState<Subtitle[]>([]);
   const [subsLoading, setSubsLoading] = useState(true);
   const [subsError, setSubsError] = useState<string | null>(null);
-  const [selectedSubId, setSelectedSubId] = useState<string | null>(null);
   const [downloadState, setDownloadState] = useState<DownloadState>({
     kind: "idle",
   });
@@ -121,7 +121,6 @@ export function MovieDetail({ movie, rpc, onClose }: MovieDetailProps) {
     let cancelled = false;
     setSubsLoading(true);
     setSubsError(null);
-    setSelectedSubId(null);
 
     rpc
       .call<SubtitleSearchResult>(
@@ -175,40 +174,33 @@ export function MovieDetail({ movie, rpc, onClose }: MovieDetailProps) {
 
   const selectedTorrent = useMemo(
     () =>
-      sortedTorrents.find((t, i) => torrentKey(t, i) === selectedTorrentId) ??
-      null,
+      sortedTorrents.find((t) => torrentKey(t) === selectedTorrentId) ?? null,
     [sortedTorrents, selectedTorrentId],
   );
 
-  const selectedSubtitle = useMemo(
-    () => sortedSubtitles.find((s) => s.id === selectedSubId) ?? null,
-    [sortedSubtitles, selectedSubId],
-  );
-
   async function handleDownload() {
-    if (!selectedTorrent || !details) return;
+    if (!selectedTorrent) return;
     setDownloadState({ kind: "submitting" });
     setCopied(false);
 
-    const payload: DownloadSelectionParams = { title: details.title };
-    if (details.imdbId) payload.imdbId = details.imdbId;
-    if (selectedTorrent.magnetUrl)
+    const payload: TorrentDownloadParams = {};
+    if (selectedTorrent.magnetUrl) {
       payload.magnetUrl = selectedTorrent.magnetUrl;
+    }
     if (selectedTorrent.downloadUrl) {
       payload.downloadUrl = selectedTorrent.downloadUrl;
     }
-    if (selectedSubtitle) {
-      payload.subtitleUrl = selectedSubtitle.attributes.url;
-      payload.subtitleLanguage = subLang;
-      const fileId = selectedSubtitle.attributes.files[0]?.file_id;
-      if (fileId !== undefined) payload.subtitleFileId = fileId;
-    }
 
     try {
-      await rpc.call("torrent.download", payload);
+      const res = await rpc.call<TorrentDownloadResult>(
+        "torrent.download",
+        payload,
+      );
       setDownloadState({
         kind: "ok",
-        message: "Download sent to Nouflix API.",
+        message: res.duplicate
+          ? `Already in Transmission: ${res.name}`
+          : `Download started: ${res.name}`,
       });
     } catch (err: unknown) {
       if (err instanceof RpcError && err.code === ErrCode.MethodNotFound) {
@@ -296,8 +288,8 @@ export function MovieDetail({ movie, rpc, onClose }: MovieDetailProps) {
               <div className="panel-msg">No torrents found.</div>
             ) : (
               <div className="result-list">
-                {sortedTorrents.slice(0, 30).map((t, idx) => {
-                  const key = torrentKey(t, idx);
+                {sortedTorrents.slice(0, 30).map((t) => {
+                  const key = torrentKey(t);
                   const selected = key === selectedTorrentId;
                   return (
                     <button
@@ -351,18 +343,12 @@ export function MovieDetail({ movie, rpc, onClose }: MovieDetailProps) {
             ) : (
               <div className="result-list">
                 {sortedSubtitles.slice(0, 30).map((s) => {
-                  const selected = s.id === selectedSubId;
                   const label =
                     s.attributes.release ||
                     s.attributes.files[0]?.file_name ||
                     s.id;
                   return (
-                    <button
-                      key={s.id}
-                      type="button"
-                      className={`result-row ${selected ? "selected" : ""}`}
-                      onClick={() => setSelectedSubId(selected ? null : s.id)}
-                    >
+                    <div key={s.id} className="result-row result-row-static">
                       <span className="row-title">{label}</span>
                       <span className="row-meta">
                         {s.attributes.from_trusted && (
@@ -371,7 +357,7 @@ export function MovieDetail({ movie, rpc, onClose }: MovieDetailProps) {
                         <span>↓ {s.attributes.download_count}</span>
                         <span>{s.attributes.language.toUpperCase()}</span>
                       </span>
-                    </button>
+                    </div>
                   );
                 })}
               </div>
@@ -385,12 +371,6 @@ export function MovieDetail({ movie, rpc, onClose }: MovieDetailProps) {
               <>
                 <strong>Torrent:</strong>{" "}
                 {selectedTorrent.title ?? selectedTorrent.fileName}
-                {selectedSubtitle && (
-                  <>
-                    {" · "}
-                    <strong>Sub:</strong> {subLang.toUpperCase()}
-                  </>
-                )}
               </>
             ) : (
               <span>Select a torrent above to download.</span>
@@ -403,40 +383,26 @@ export function MovieDetail({ movie, rpc, onClose }: MovieDetailProps) {
             onClick={handleDownload}
           >
             {downloadState.kind === "submitting"
-              ? "Sending..."
-              : "Download Selection"}
+              ? "Starting..."
+              : "Download Torrent"}
           </button>
         </footer>
 
         {"message" in downloadState && (
           <div className={`download-feedback feedback-${downloadState.kind}`}>
             <span>{downloadState.message}</span>
-            {downloadState.kind === "unsupported" && (
+            {downloadState.kind === "unsupported" && directLink && (
               <div className="fallback-links">
-                {directLink && (
-                  <>
-                    <a href={directLink} className="btn-secondary btn-sm">
-                      Open Magnet / Link
-                    </a>
-                    <button
-                      type="button"
-                      className="btn-secondary btn-sm"
-                      onClick={handleCopyMagnet}
-                    >
-                      {copied ? "Copied!" : "Copy Link"}
-                    </button>
-                  </>
-                )}
-                {selectedSubtitle?.attributes.url && (
-                  <a
-                    href={selectedSubtitle.attributes.url}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="btn-secondary btn-sm"
-                  >
-                    Open Subtitle
-                  </a>
-                )}
+                <a href={directLink} className="btn-secondary btn-sm">
+                  Open Magnet / Link
+                </a>
+                <button
+                  type="button"
+                  className="btn-secondary btn-sm"
+                  onClick={handleCopyMagnet}
+                >
+                  {copied ? "Copied!" : "Copy Link"}
+                </button>
               </div>
             )}
           </div>

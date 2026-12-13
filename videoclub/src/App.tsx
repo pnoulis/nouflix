@@ -2,6 +2,10 @@ import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { MovieGrid } from "./components/MovieGrid.tsx";
 import { MovieDetail } from "./components/MovieDetail.tsx";
 import {
+  CompletedTab,
+  DownloadingTab,
+} from "./components/TorrentDownloads.tsx";
+import {
   NouflixRpcClient,
   getDefaultWsUrl,
   saveWsUrl,
@@ -23,11 +27,14 @@ const CATEGORIES: Array<{ id: CatalogueCategory; label: string }> = [
   { id: "top_rated", label: "Top Rated" },
 ];
 
+type ActiveView = "catalogue" | "downloading" | "completed";
+
 export function App() {
   const rpc = useMemo(() => new NouflixRpcClient({ autoConnect: false }), []);
   const [apiStatus, setApiStatus] = useState<ConnectionStatus>(() =>
     rpc.getStatus(),
   );
+  const [activeView, setActiveView] = useState<ActiveView>("catalogue");
   const [category, setCategory] = useState<CatalogueCategory>("trending");
   const [searchInput, setSearchInput] = useState("");
   const [debouncedQuery, setDebouncedQuery] = useState("");
@@ -130,7 +137,10 @@ export function App() {
             type="search"
             placeholder="Search movies by title, genre, or IMDb ID..."
             value={searchInput}
-            onChange={(ev) => setSearchInput(ev.target.value)}
+            onChange={(ev) => {
+              setSearchInput(ev.target.value);
+              setActiveView("catalogue");
+            }}
             aria-label="Search movies"
           />
           {searchInput && (
@@ -208,8 +218,9 @@ export function App() {
             <button
               key={item.id}
               type="button"
-              className={`tab ${!debouncedQuery && category === item.id ? "active" : ""}`}
+              className={`tab ${activeView === "catalogue" && !debouncedQuery && category === item.id ? "active" : ""}`}
               onClick={() => {
+                setActiveView("catalogue");
                 setSearchInput("");
                 setCategory(item.id);
               }}
@@ -217,33 +228,58 @@ export function App() {
               {item.label}
             </button>
           ))}
+          <span className="tab-divider" aria-hidden="true" />
+          <button
+            type="button"
+            className={`tab ${activeView === "downloading" ? "active" : ""}`}
+            onClick={() => setActiveView("downloading")}
+          >
+            Downloading
+          </button>
+          <button
+            type="button"
+            className={`tab ${activeView === "completed" ? "active" : ""}`}
+            onClick={() => setActiveView("completed")}
+          >
+            Completed
+          </button>
         </div>
-        {isMock && (
+        {isMock && activeView === "catalogue" && (
           <span className="mock-badge">
             Mock catalogue active — set a TMDB key in Settings for live listings
           </span>
         )}
       </nav>
 
-      {error && <div className="alert-error">{error}</div>}
+      {activeView === "catalogue" && error && (
+        <div className="alert-error">{error}</div>
+      )}
 
       <main>
-        {loading && movies.length === 0 ? (
-          <div className="empty-state">Loading catalogue...</div>
+        {activeView === "downloading" ? (
+          <DownloadingTab rpc={rpc} apiStatus={apiStatus} />
+        ) : activeView === "completed" ? (
+          <CompletedTab rpc={rpc} apiStatus={apiStatus} />
         ) : (
-          <MovieGrid movies={movies} onSelect={setSelectedMovie} />
-        )}
-        {page < totalPages && (
-          <div className="load-more-row">
-            <button
-              type="button"
-              className="btn-secondary"
-              disabled={loading}
-              onClick={handleLoadMore}
-            >
-              {loading ? "Loading..." : "Load More"}
-            </button>
-          </div>
+          <>
+            {loading && movies.length === 0 ? (
+              <div className="empty-state">Loading catalogue...</div>
+            ) : (
+              <MovieGrid movies={movies} onSelect={setSelectedMovie} />
+            )}
+            {page < totalPages && (
+              <div className="load-more-row">
+                <button
+                  type="button"
+                  className="btn-secondary"
+                  disabled={loading}
+                  onClick={handleLoadMore}
+                >
+                  {loading ? "Loading..." : "Load More"}
+                </button>
+              </div>
+            )}
+          </>
         )}
       </main>
 

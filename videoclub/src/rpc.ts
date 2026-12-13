@@ -1,4 +1,9 @@
-import type { RpcRequest, RpcResponse } from "nouflix-common";
+import type {
+  ApiNotificationMethod,
+  ApiNotifications,
+  RpcRequest,
+  RpcResponse,
+} from "nouflix-common";
 
 export type ConnectionStatus = "connecting" | "connected" | "offline";
 
@@ -84,6 +89,10 @@ export class NouflixRpcClient {
   private reconnectTimer: ReturnType<typeof setTimeout> | null = null;
   private readonly pending = new Map<number, PendingCall>();
   private readonly listeners = new Set<(status: ConnectionStatus) => void>();
+  private readonly notificationListeners = new Map<
+    string,
+    Set<(params: unknown) => void>
+  >();
   private waiters: Array<{
     resolve: () => void;
     reject: (err: Error) => void;
@@ -111,6 +120,23 @@ export class NouflixRpcClient {
     this.listeners.add(listener);
     listener(this.status);
     return () => this.listeners.delete(listener);
+  }
+
+  onNotification<M extends ApiNotificationMethod>(
+    method: M,
+    listener: (params: ApiNotifications[M]) => void,
+  ): () => void {
+    let set = this.notificationListeners.get(method);
+    if (!set) {
+      set = new Set();
+      this.notificationListeners.set(method, set);
+    }
+    const wrapped = listener as (params: unknown) => void;
+    set.add(wrapped);
+    return () => {
+      set.delete(wrapped);
+      if (set.size === 0) this.notificationListeners.delete(method);
+    };
   }
 
   setUrl(nextUrl: string): void {
@@ -267,28 +293,42 @@ export class NouflixRpcClient {
   }
 
   private handleMessage(raw: string): void {
-    let parsed: RpcResponse;
+    let parsed: unknown;
     try {
-      parsed = JSON.parse(raw) as RpcResponse;
+      parsed = JSON.parse(raw);
     } catch {
       return;
     }
-    if (typeof parsed.id !== "number") return;
-    const entry = this.pending.get(parsed.id);
+    if (!parsed || typeof parsed !== "object") return;
+
+    const msg = parsed as Partial<RpcResponse> & {
+      method?: unknown;
+      params?: unknown;
+    };
+
+    if (typeof msg.id !== "number") {
+      if (typeof msg.method === "string") {
+        const handlers = this.notificationListeners.get(msg.method);
+        if (handlers) {
+          for (const handler of handlers) handler(msg.params);
+        }
+      }
+      return;
+    }
+
+    const entry = this.pending.get(msg.id);
     if (!entry) return;
-    this.pending.delete(parsed.id);
+    this.pending.delete(msg.id);
     clearTimeout(entry.timer);
 
-    if ("error" in parsed) {
+    if ("error" in msg && msg.error && typeof msg.error === "object") {
       entry.reject(
-        new RpcError(
-          parsed.error.message,
-          parsed.error.code,
-          parsed.error.data,
-        ),
+        new RpcError(msg.error.message, msg.error.code, msg.error.data),
       );
+    } else if ("result" in msg) {
+      entry.resolve(msg.result);
     } else {
-      entry.resolve(parsed.result);
+      entry.reject(new RpcError("Malformed RPC response"));
     }
   }
 }

@@ -503,3 +503,106 @@ button:disabled {
 .fallback-links a {
   text-decoration: none;
 }
+
+.tab-divider {
+  width: 1px;
+  height: 22px;
+  background: var(--border);
+  margin: 0 4px;
+}
+
+.result-row-static {
+  cursor: default;
+}
+.result-row-static:hover {
+  background: var(--bg-elevated);
+}
+
+.downloads-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.downloads-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.downloads-header h2 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+.downloads-subtitle {
+  font-size: 0.84rem;
+  color: var(--text-muted);
+}
+
+.downloads-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.download-card {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.download-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.download-title {
+  font-weight: 600;
+  font-size: 0.95rem;
+  word-break: break-word;
+}
+
+.download-percent {
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: var(--text);
+}
+
+.progress-track {
+  width: 100%;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: var(--accent);
+  border-radius: 999px;
+  transition: width 0.25s ease;
+}
+
+.download-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  font-size: 0.84rem;
+  color: var(--text-muted);
+}
+
+.download-stats strong {
+  color: var(--text);
+  font-weight: 600;
+}

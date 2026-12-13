@@ -191,4 +191,47 @@ describe("NouflixRpcClient", () => {
     assert.equal(client.getStatus(), "connected");
     client.close();
   });
+
+  test("dispatches server JSON-RPC notifications and supports unsubscribe", () => {
+    const { socket, client } = createTestClient();
+    socket.open();
+
+    const received: unknown[] = [];
+    const off = client.onNotification("torrents.progress", (params) => {
+      received.push(params);
+    });
+
+    const payload = {
+      data: [
+        {
+          id: 1,
+          name: "Dune",
+          status: 4,
+          percent_done: 0.5,
+          rate_download: 131072,
+          eta: 30,
+          total_size: 1000,
+        },
+      ],
+    };
+
+    socket.receive({
+      jsonrpc: "2.0",
+      method: "torrents.progress",
+      params: payload,
+    });
+    assert.deepEqual(received, [payload]);
+
+    off();
+    socket.receive({
+      jsonrpc: "2.0",
+      method: "torrents.progress",
+      params: { data: [] },
+    });
+    assert.equal(received.length, 1);
+
+    // Malformed payloads should not throw
+    socket.receive(null);
+    client.close();
+  });
 });

@@ -1,0 +1,35 @@
+{
+  "name": "nouflix-ui",
+  "description": "Nouflix movie catalogue and download UI",
+  "version": "0.0.1",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "build": "make build",
+    "dev": "make dev",
+    "check": "make check",
+    "test": "make test",
+    "clean": "make clean",
+    "lint": "make lint",
+    "lint:all": "make lint-all",
+    "format": "make format",
+    "format:all": "make format-all"
+  },
+  "dependencies": {
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "esbuild": "^0.28.2",
+    "eslint": "^10.16.0",
+    "eslint-config-prettier": "^10.2.0",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.2",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.75.0"
+  }
+}

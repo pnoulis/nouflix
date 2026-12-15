@@ -256,4 +256,50 @@ describe("MediaPreparer", () => {
       await fs.rm(tmpRoot, { recursive: true, force: true });
     }
   });
+
+  test("retries missing completed files through grace window and recovers when file appears", async () => {
+    const tmpRoot = await fs.mkdtemp(path.join(os.tmpdir(), "nouflix-missing-"));
+    const movieDir = path.join(tmpRoot, "complete", "tt1517451");
+    await fs.mkdir(movieDir, { recursive: true });
+
+    const mp4Path = path.join(movieDir, "movie.mp4");
+    const torrents: TransmissionTorrentFiles[] = [
+      {
+        id: 7,
+        name: "A Star Is Born",
+        hash_string: "hashstar",
+        download_dir: "/downloads/complete/tt1517451",
+        percent_done: 1,
+        files: [{ name: "movie.mp4", length: 1000, bytes_completed: 1000 }],
+      },
+    ];
+
+    const preparer = new MediaPreparer({
+      downloadsDir: tmpRoot,
+      missingFileGraceMs: 25,
+      fetchTorrents: async (ids) =>
+        ids ? torrents.filter((t) => ids.includes(t.id)) : torrents,
+      probe: async () => ({ videoCodec: "h264", audioCodec: "aac" }),
+    });
+
+    try {
+      // Initially missing: stays "preparing" during the grace window
+      await preparer.syncCompleted();
+      assert.equal(preparer.getStatus(7), "preparing");
+
+      // Still missing past grace window: settles to "unavailable"
+      await new Promise((r) => setTimeout(r, 35));
+      await preparer.syncCompleted();
+      assert.equal(preparer.getStatus(7), "unavailable");
+
+      // File lands on disk: getPlayableMedia and syncCompleted recover to "ready"
+      await fs.writeFile(mp4Path, "fake-mp4-data");
+      const media = await preparer.getPlayableMedia(7);
+      assert.equal(media.status, "ready");
+      assert.equal(preparer.getStatus(7), "ready");
+    } finally {
+      preparer.stop();
+      await fs.rm(tmpRoot, { recursive: true, force: true });
+    }
+  });
 });

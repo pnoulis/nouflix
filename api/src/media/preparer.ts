@@ -37,6 +37,7 @@ const WEBM_VIDEO_CODECS = new Set(["vp8", "vp9", "av1"]);
 const WEBM_AUDIO_CODECS = new Set(["opus", "vorbis"]);
 
 const POLL_INTERVAL_MS = 5000;
+const MISSING_FILE_GRACE_MS = 30_000;
 
 export type MediaProbe = {
   videoCodec: string | null;
@@ -83,6 +84,7 @@ export type MediaPreparerOptions = {
   downloadsDir?: string;
   transmissionRoot?: string;
   pollIntervalMs?: number;
+  missingFileGraceMs?: number;
   fetchTorrents?: (ids?: number[]) => Promise<TransmissionTorrentFiles[]>;
   probe?: (filePath: string) => Promise<MediaProbe>;
   convert?: (
@@ -286,6 +288,7 @@ export class MediaPreparer {
   private readonly streamDir: string;
   private readonly transmissionRoot: string;
   private readonly pollIntervalMs: number;
+  private readonly missingFileGraceMs: number;
   private readonly fetchTorrents: (
     ids?: number[],
   ) => Promise<TransmissionTorrentFiles[]>;
@@ -298,6 +301,7 @@ export class MediaPreparer {
 
   private readonly entriesByHash = new Map<string, PreparedEntry>();
   private readonly hashByTorrentId = new Map<number, string>();
+  private readonly missingSinceByHash = new Map<string, number>();
   private readonly queue: ConversionJob[] = [];
   private activeChild: ChildProcess | null = null;
   private activeTmpPath: string | null = null;
@@ -318,6 +322,8 @@ export class MediaPreparer {
       process.env.TRANSMISSION_DOWNLOAD_DIR ??
       "/downloads";
     this.pollIntervalMs = options.pollIntervalMs ?? POLL_INTERVAL_MS;
+    this.missingFileGraceMs =
+      options.missingFileGraceMs ?? MISSING_FILE_GRACE_MS;
     this.fetchTorrents = options.fetchTorrents ?? getTorrentsWithFiles;
     this.probeFn = options.probe ?? probeMedia;
     if (options.convert) this.convertFn = options.convert;
@@ -376,7 +382,7 @@ export class MediaPreparer {
 
   async getPlayableMedia(torrentId: number): Promise<PlayableMediaResult> {
     const existingHash = this.hashByTorrentId.get(torrentId);
-    if (existingHash) {
+    if (existingHash && !this.missingSinceByHash.has(existingHash)) {
       const entry = this.entriesByHash.get(existingHash);
       if (entry) {
         if (entry.status === "ready") {
@@ -476,7 +482,7 @@ export class MediaPreparer {
     this.hashByTorrentId.set(torrent.id, hash);
 
     const existing = this.entriesByHash.get(hash);
-    if (existing) {
+    if (existing && !this.missingSinceByHash.has(hash)) {
       if (existing.status !== "ready" || (await fileExists(existing.filePath))) {
         return;
       }
@@ -487,6 +493,7 @@ export class MediaPreparer {
       Array.isArray(torrent.files) ? torrent.files : [],
     );
     if (!videoFile) {
+      this.missingSinceByHash.delete(hash);
       this.entriesByHash.set(hash, { status: "unavailable" });
       return;
     }
@@ -501,6 +508,7 @@ export class MediaPreparer {
       );
     } catch (err) {
       console.error(`Invalid download path for torrent ${torrent.id}:`, err);
+      this.missingSinceByHash.delete(hash);
       this.entriesByHash.set(hash, { status: "failed" });
       return;
     }
@@ -512,6 +520,7 @@ export class MediaPreparer {
 
     const cachedOutput = path.join(this.streamDir, `${hash}.mp4`);
     if (await fileExists(cachedOutput)) {
+      this.missingSinceByHash.delete(hash);
       this.entriesByHash.set(hash, {
         status: "ready",
         title: torrent.name,
@@ -523,9 +532,21 @@ export class MediaPreparer {
     }
 
     if (!(await fileExists(inputPath))) {
-      this.entriesByHash.set(hash, { status: "unavailable" });
+      // Transmission can report percent_done=1 before finishing its move from
+      // incomplete-dir; keep retrying on subsequent syncs and hold "preparing"
+      // during the grace window so the UI polls until the file lands.
+      const now = Date.now();
+      const missingSince = this.missingSinceByHash.get(hash) ?? now;
+      this.missingSinceByHash.set(hash, missingSince);
+      const status =
+        now - missingSince < this.missingFileGraceMs
+          ? "preparing"
+          : "unavailable";
+      this.entriesByHash.set(hash, { status });
       return;
     }
+
+    this.missingSinceByHash.delete(hash);
 
     let probe: MediaProbe;
     try {

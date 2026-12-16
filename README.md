@@ -4,34 +4,14 @@ Self-hosted movie server with built-in discovery, torrent downloads, subtitles, 
 
 ![Nouflix homepage](assets/homepage.png)
 
-## Stack
+## Installation
 
-- jellyfin (media server)
-  Organizes and streams downloaded files
-  alternatives: Plex
-- prowlarr (indexer)
-  Searches torrent trackers & Usenet indexers and exposes them through one unified API
-  alternatives: Jackett
-- nouflix (Media manager)
-  alternatives: Radarr, Sonarr
-- transmission (Download client)
-  alternatives: qBittorrent
-- subtitle synchronization
-  ffsubsync
-  alass
-- subtitle indexers
-  jellyfin subtitle plugins
-  subliminal
-  direct JSON APIs: OpenSubtitles.com REST API
-  Subgen
+Configure for production and start the Docker stack:
 
-## TODO
-
-- [X] Create a list of metadata torrent sources / trackers / providers
-  No need we used an indexer instead
-- [X] Have a script that searches for a torrent in torrent providers
-- [X] Create a list of metadata for subtitle providers
-- [X] Have a script that searches for subtitles in subtitle providers
+```bash
+./configure --prod
+make up
+```
 
 ## Services
 ### torrent-client-leecher (transmission)

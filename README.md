@@ -3,6 +3,8 @@
 Host code and configuration and documentation for setting up streaming movies
 for my family
 
+![Nouflix homepage](assets/homepage.png)
+
 ## Stack
 
 - jellyfin (media server)

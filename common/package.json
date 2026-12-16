@@ -1,7 +1,7 @@
 {
   "name": "nouflix-common",
   "description": "Shared types, query builders, and Typia validators for Nouflix",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "type": "module",
   "private": true,
   "sideEffects": false,

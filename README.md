@@ -1,7 +1,6 @@
 # Nouflix
 
-Host code and configuration and documentation for setting up streaming movies
-for my family
+Self-hosted movie server with built-in discovery, torrent downloads, subtitles, and browser playback.
 
 ![Nouflix homepage](assets/homepage.png)
 

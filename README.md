@@ -1,6 +1,7 @@
 # Nouflix
 
-Self-hosted movie server with built-in discovery, torrent downloads, subtitles, and browser playback.
+Self-hosted movie server with built-in discovery, torrent downloads, subtitles,
+and browser playback.
 
 ![Nouflix homepage](assets/homepage.png)
 
@@ -31,40 +32,25 @@ guest: http://torrent-tracker:6969/announce
 host: http://localhost:9696/
 guest: http://torrent-indexer:9696/
 
-## Project Structure
-
-- `common/` — Shared wire-contract types, query builders, and Typia validators (`nouflix-common`)
-- `api/` — Nouflix JSON-RPC WebSocket API & media manager (`nouflix-api`)
-- `videoclub/` — Nouflix movie discovery & request storefront (`nouflix-videoclub`)
-- `services/` — Dockerized supporting service templates (`prowlarr`, `transmission`, `torrent-tracker`)
-- `scripts/` — Shared configure helpers and standalone scripts (`configure-lib.sh`, `versions.sh`, `url.sh`, `ports.sh`, `user-id.sh`)
-- `configure`, `Makefile.in`, `compose.yaml.in`, & `pnpm-workspace.yaml` — Top-level orchestrator and pnpm workspace for configuring, building, testing, and running the stack
-
 ## Development
 
-Configure the workspace (runs subproject configures recursively, installs pnpm workspace dependencies, and generates all `Makefile`s, `compose.yaml`, and service `Dockerfile`s from their `.in` templates) and build:
+Configure the workspace (runs subproject configures recursively, installs pnpm
+workspace dependencies, and generates all `Makefile`s, `compose.yaml`, and
+service `Dockerfile`s from their `.in` templates) and build:
 
 ```bash
 ./configure
-make build
-```
-
-You can also configure a single subproject standalone (e.g. `cd videoclub && ./configure`). Pass `--prod` for production builds (omitting dev/test Docker services from `compose.yaml`), `--skip-port-check` to bypass host port availability verification when services are already running, or `--env-file=FILE` to load a custom `.env` file (defaults to root `.env`). Container `PUID`/`PGID` values are detected automatically at configure time via `id -u` and `id -g`.
-
-The helper scripts can also be executed standalone:
-
-```bash
-./scripts/user-id.sh
-./scripts/ports.sh 8080/tcp:API 51414/both:TRANSMISSION_PEER
-```
-
-Run the API, common watcher, and videoclub dev servers together:
-
-```bash
 make dev
 ```
 
-Start supporting Docker services (includes seeder & tracker when configured with `--dev`, or production services only when configured with `--prod`):
+You can also configure a single subproject standalone (e.g. `cd videoclub &&
+./configure`). Pass `--prod` for production builds (omitting dev/test Docker
+services from `compose.yaml`), `--skip-port-check` to bypass host port
+availability verification when services are already running, or
+`--env-file=FILE` to load a custom `.env` file (defaults to root `.env`).
+
+Start docker services (includes seeder & tracker when configured with `--dev`,
+or production services only when configured with `--prod`):
 
 ```bash
 make up
@@ -78,7 +64,8 @@ make lint-all
 make test
 ```
 
-Clean build artifacts (`make clean`) or reset generated `Makefile`s and `node_modules` (`make distclean`):
+Clean build artifacts (`make clean`) or reset generated `Makefile`s and
+`node_modules` (`make distclean`):
 
 ```bash
 make clean
